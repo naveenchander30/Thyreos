@@ -1,0 +1,9 @@
+*
+!go.mod
+!go.sum
+!cmd
+!engine
+!internal
+!seclang
+**/*_test.go
+**/testdata

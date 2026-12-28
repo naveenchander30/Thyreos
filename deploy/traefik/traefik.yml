@@ -1,0 +1,25 @@
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+entryPoints:
+  web:
+    address: ":8080"
+    http:
+      # Needed for security. By default Traefik turns every ';' in a query string into '&', which
+      # splits a parameter in two before the WAF reads it and hides attacks. See bench/README.md.
+      encodeQuerySemicolons: true
+
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yml
+
+experimental:
+  # Without this, Traefik starts without a plugin that failed to load.
+  abortOnPluginFailure: true
+  localPlugins:
+    yxorp:
+      moduleName: github.com/naveenchander30/yxorp
+
+log:
+  level: INFO

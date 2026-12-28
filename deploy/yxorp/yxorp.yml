@@ -1,0 +1,42 @@
+# Every setting with its default, except where noted. Unknown keys are errors.
+listen: "0.0.0.0:9500"       # default 127.0.0.1:9500; here only the Docker network reaches it
+admin_listen: ""             # default 127.0.0.1:9501; empty: off
+
+mode: block                  # block | detect | off
+paranoia_level: 1            # 1 to 4: rules that count towards blocking
+detection_paranoia_level: 1  # rules up to this level run and are reported; default: paranoia_level
+inbound_threshold: 5         # anomaly score that blocks a request
+outbound_threshold: 4        # anomaly score that blocks a response
+rules:                       # extra SecLang files, relative to this file
+  before_crs: []
+  after_crs: []
+disabled_rules: []           # rule ids
+
+work_limit: 0                # inspection work per request, 0: unlimited
+work_limit_action: block     # block | allow
+max_body: 1048576            # bytes of a request body
+body_limit_action: block     # block (413) | partial (inspect the first max_body bytes)
+on_error: block              # when the engine fails: block (503) | allow
+
+transactions:                # requests that wait for their response
+  ttl: 60s                   # a slower application gets 503 if the plugin fails closed
+  max: 10000
+  max_bytes: 268435456
+
+graphql:
+  mode: detect               # off | detect | score
+  max_depth: 15              # 0: no limit
+  max_aliases: 30
+  max_fields: 500
+  allow_introspection: true
+openapi:
+  file: ""
+  action: detect             # off | detect | score
+learn:
+  enabled: false
+  file: ""
+
+log:
+  decisions: blocked         # all | blocked | matched | none
+  file: ""                   # empty: standard output
+  redact: false              # true: leave out every matched value
