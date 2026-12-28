@@ -27,6 +27,12 @@ docker compose -f docker-compose.yml -f docker-compose.forwardauth.yml up --buil
 - **Only Traefik may reach Thyreos's port.** It has no login, and its answers name the matching rules.
   It listens on loopback by default; in the compose file it is on an internal network.
 
+- **`failureMode: open` can be provoked.** Somebody who overloads or outwaits the service gets requests
+  past it. Use `closed`, the default, where that matters more than availability.
+- **WebSocket connections are not inspected** once they are open. The plugin removes every other
+  `Upgrade` from a request. ForwardAuth cannot: Traefik does not show it that header, so there an
+  application that agrees to unknown protocols can be reached through such a tunnel.
+
 ## Plugin options
 
 | Option | Default | |

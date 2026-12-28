@@ -90,6 +90,13 @@ jobs:
       - name: Compare with the stored results
         working-directory: bench
         run: ./check.py .run/ci/${{ matrix.result }} results/${{ matrix.result }}
+      - name: Attacks and ordinary requests
+        if: matrix.engine == 'thyreos-plugin'
+        working-directory: bench
+        run: ./run.sh attack
+        env:
+          ENGINE: thyreos-plugin
+          RESULTS: .run/ci
       - name: Plugin inside a real Traefik
         if: matrix.engine == 'thyreos-plugin'
         run: go test -count=1 -tags e2e ./deploy/e2e

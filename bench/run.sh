@@ -7,6 +7,8 @@
 #   ./run.sh cpu               CPU time per request, in process
 #   ./run.sh diff              verdicts of thyreos and Coraza on mutated requests, for 75 seconds
 #   ./run.sh all               all of the above
+#   ./run.sh attack            about 180 attacks and 70 ordinary requests; needs ENGINE=thyreos-plugin or coraza
+#   ./run.sh load              Thyreos under load: crafted requests, throughput, and both at once
 #
 # Environment:
 #   ENGINE           what the first three measure: coraza (default), thyreos, or thyreos-plugin (thyreos
@@ -97,9 +99,10 @@ build() {
 start_stack() {
   [[ -n $TRAEFIK ]] || die "Traefik not found: put it on PATH or set TRAEFIK_BIN (see README.md)"
   need_free "$GUARDED" "$UNGUARDED" "$UPSTREAM" "$DECIDE"
-  start upstream "$BIN/upstream" -addr "$UPSTREAM"
+  [[ ${APP:-} == none ]] || start upstream "$BIN/upstream" -addr "$UPSTREAM"
   if [[ ${1:-} == product ]]; then # the real service, as a user runs it
     start decide "$BIN/thyreos" serve -listen "$DECIDE" -admin-listen ""
+    SERVICE=$!
   else
     start decide "$BIN/decide" "${DECIDER[@]}" -addr "$DECIDE" "$@"
   fi
@@ -114,7 +117,7 @@ start_stack() {
   ( cd "$dir" && exec "$TRAEFIK" --configFile=traefik.yml ) >"$RUN/traefik.out" 2>"$RUN/traefik.err" &
   pids+=($!)
   wait_for_200 "http://$DECIDE/healthz" "the decision service"
-  wait_for_200 "http://$GUARDED/" "Traefik"
+  [[ ${APP:-} == none ]] || wait_for_200 "http://$GUARDED/" "Traefik"
 }
 
 regress_inline() {
@@ -147,6 +150,30 @@ probes() {
   stop_all
 }
 
+attack() { # the tool is the client and the application, so there is no upstream here
+  echo "== attacks, $NAME behind $VIA (blocking, paranoia level 1)"
+  APP=none
+  if [[ $ENGINE == thyreos-plugin ]]; then start_stack product; else start_stack -profile default -decisions blocked; fi
+  "$BIN/attack" -target "$GUARDED" -app "$UPSTREAM" | tee "$RESULTS/attack-$ENGINE.txt"
+  stop_all
+}
+
+load() {
+  [[ $ENGINE == thyreos-plugin ]] || die "load needs ENGINE=thyreos-plugin"
+  local step
+  start_stack product
+  echo "== crafted requests, one at a time, straight to the service"
+  "$BIN/load" -mode worst -pid "$SERVICE" | tee "$RESULTS/load-worst.txt"
+  echo "== ordinary requests through Traefik"
+  "$BIN/load" -mode ramp -pid "$SERVICE" | tee "$RESULTS/load-ramp.txt"
+  echo "== ordinary requests while 64 clients send expensive ones"
+  for step in 1048000 31000 8000; do
+    echo "expensive bodies of $step bytes"
+    "$BIN/load" -mode overload -size "$step" -pid "$SERVICE"
+  done | tee "$RESULTS/load-overload.txt"
+  stop_all
+}
+
 cpu() {
   echo "== CPU time per request, in process"
   local pin=()
@@ -167,6 +194,8 @@ case ${1:-} in
   regress-traefik) build; regress_traefik ;;
   probes)          build; probes ;;
   cpu)             build; cpu ;;
+  attack)          build; attack ;;
+  load)            build; load ;;
   all)             build; regress_inline; regress_traefik; probes; cpu; compare ;;
   *) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

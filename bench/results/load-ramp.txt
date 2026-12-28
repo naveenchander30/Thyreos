@@ -1,0 +1,12 @@
+clients                 req/s   p50 ms   p95 ms   p99 ms  not 200
+1        no WAF           752     1.25     1.79     2.53  0
+1        plugin           109     8.29    16.38    18.76  0  service: 3.36 ms CPU per request
+8        no WAF          4539     1.45     3.67     6.09  0
+8        plugin           886     7.89    15.60    24.23  0  service: 2.03 ms CPU per request
+32       no WAF          8836     2.98     7.92    14.51  0
+32       plugin          1264    22.03    51.15    68.98  0  service: 1.71 ms CPU per request
+128      no WAF          7457    14.73    38.93    58.05  0
+128      plugin          1184   104.21   176.11   222.24  0  service: 1.88 ms CPU per request
+512      no WAF          6236    67.86   185.10   279.08  0
+512      plugin          1136   463.89   654.37   741.90  0  service: 1.95 ms CPU per request
+service memory now 177 MB, peak 188 MB

@@ -35,8 +35,14 @@ in the second row are requests that Traefik itself changes or answers.
 | POST, 64 KB JSON | 13 ms |
 | POST, 18 KB JSON with 900 fields | 26 ms |
 
-These times come from a busy laptop and cover inspection only. The network hop between Traefik and
-Thyreos comes on top and has not been measured.
+These times come from a busy laptop and cover inspection only. Through Traefik, with requests and
+responses inspected, a request took about 7 ms longer than without the plugin.
+
+**Under attack.** A second set of 179 attacks, from many spellings of SQL injection to attempts to
+tunnel past the plugin, has 8 that arrive; `./run.sh attack` in `bench/` names each and why. Of 72
+ordinary requests 6 are refused: the rules take texts like "50% off -- today only" for SQL. While 64
+clients sent the most expensive requests we could construct, ordinary ones took 10 to 43 ms instead of
+8, and none failed.
 
 On the same requests, Thyreos used 3 to 8 times less CPU time than the fastest setup of Coraza, the
 established Go engine. [bench/](bench/README.md) has that comparison, the method, the raw results and
@@ -102,6 +108,9 @@ count towards blocking.
 that goes over the limit (roughly 0.2 to 0.6 s of CPU by default) is refused, so a crafted request
 cannot occupy a core for long.
 
+**Small requests first.** When all processors are busy, the smallest waiting message is inspected next,
+so somebody who sends expensive requests waits behind everybody else.
+
 **Explained blocks.** The log says which field matched, what it looked like after decoding, which
 rules fired and how many points each one added. The client only sees a request id.
 
@@ -116,7 +125,8 @@ a person copies it into a rule file.
 - Two of the 14 everyday attacks pass: SQL injection in a custom header, which no
   rule reads at paranoia level 1, and a path traversal that Traefik resolves before any WAF sees it.
 - It does not limit request rates, detect bots or manage certificates. Traefik does the first and last.
-- WebSocket messages, server-sent events and two-way gRPC streams are not inspected.
+- WebSocket messages, server-sent events and two-way gRPC streams are not inspected. The plugin does not
+  let a client switch to any other protocol.
 
 ## Code
 
