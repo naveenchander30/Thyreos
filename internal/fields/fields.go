@@ -2,8 +2,6 @@
 // remembers where every value came from.
 package fields
 
-import "github.com/naveenchander30/yxorp/internal/httpmsg"
-
 // Origin says which part of the message, in which encoding, a value was read from.
 type Origin uint8
 
@@ -75,14 +73,3 @@ type Limits struct {
 	MaxXMLDepth  int // default 1024
 	MaxRespBody  int // default 524288; longer bodies are inspected up to here
 }
-
-// The functions of this package, implemented in the other files:
-//
-//	ParseHead(*httpmsg.Request, Limits) *Parsed
-//	    request line, headers, cookies and query string; everything rule phase 1 needs.
-//	    BodyProcessor is preset for urlencoded and multipart content types, as ModSecurity
-//	    does; rules set JSON and XML through ctl:requestBodyProcessor.
-//	ParseBody(*Parsed, *httpmsg.Request, Limits, forceBody bool)
-//	    the body, using p.BodyProcessor. forceBody is ctl:forceRequestBodyVariable.
-//	ParseResponse(*Parsed, *httpmsg.Response, Limits, contentTypes []string)
-var _ *httpmsg.Request
