@@ -25,7 +25,11 @@ probe() { # kind (attack|ordinary), label, then curl arguments
   local before code why
   before=$(wc -l < "$LOG")
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --connect-to "$SITE:$PORT:$TARGET" "$@" 2>/dev/null)
-  sleep 0.05
+  # The log is written after the answer. For a refusal, wait for its line.
+  for _ in $(seq 20); do
+    sleep 0.05
+    [ "$code" = 200 ] || [ "$(wc -l < "$LOG")" -gt "$before" ] && break
+  done
   why=$(tail -n +$((before + 1)) "$LOG" | python3 -c '
 import sys, json
 out = []

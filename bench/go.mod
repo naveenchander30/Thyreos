@@ -18,7 +18,7 @@ require (
 	github.com/Masterminds/semver/v3 v3.4.0 // indirect
 	github.com/Masterminds/sprig/v3 v3.3.0 // indirect
 	github.com/corazawaf/libinjection-go v0.3.7 // indirect
-	github.com/coreruleset/ftw-tests-schema/v2 v2.3.0 // indirect
+	github.com/coreruleset/ftw-tests-schema/v2 v2.3.0
 	github.com/fsnotify/fsnotify v1.9.0 // indirect
 	github.com/go-viper/mapstructure/v2 v2.4.0 // indirect
 	github.com/goccy/go-json v0.10.5 // indirect

@@ -1,4 +1,7 @@
-# Plan
+# Design
+
+This began as the plan for the engine and is kept up to date as its design. All five milestones are
+done; `bench/README.md` has the results.
 
 A WAF engine for Traefik that runs the OWASP Core Rule Set (CRS) unmodified, costs less CPU
 than Coraza, explains every block, and understands APIs.
@@ -72,11 +75,13 @@ The plugin speaks to the service with a framed body, so nothing is base64-encode
 type `application/x-yxorp-1`: a 4-byte big-endian length, that many bytes of JSON (the head),
 then the raw message body to the end.
 
-- `POST /v1/request`, head `{"method","uri","proto","remote_addr","headers":[["name","value"],...],"expect_response":bool}`.
+- `POST /v1/request`, head `{"method","uri","proto","remote_addr","headers":[["name","value"],...],"expect_response":bool,"body_truncated":bool}`.
   Answer: JSON `{"decision": <engine.Decision>, "transaction": "<id>"}`. `transaction` is
   present only if the request was allowed and `expect_response` was set.
 - `POST /v1/response`, head `{"transaction","status","proto","headers"}`. Answer `{"decision"}`.
-  Unknown or expired transactions answer 404. Transactions expire after 60 s and are capped.
+  `"discard":true` closes the transaction without inspecting anything. Unknown or expired transactions answer 404. Transactions expire after 60 s and are capped.
+- Every answer has a `request_id`. JSON cannot carry bytes that are not UTF-8: such a header is sent as
+  `["name","<base64>","b64"]`, such a URI as `uri_b64`.
 - `ANY /forwardauth`: Traefik's ForwardAuth contract. 200, or the blocking status.
 - `/healthz`, `/metrics` (Prometheus text format). `/admin/...` listens on a separate address.
 

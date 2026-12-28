@@ -1,0 +1,2 @@
+5257 requests compared, 37570 rule matches in Coraza, 0 requests judged differently
+4 more differ, but there Coraza also differs from itself when asked again

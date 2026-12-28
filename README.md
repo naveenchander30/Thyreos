@@ -1,184 +1,153 @@
-# Yxorp
+# yxorp
 
-> **Secure. Fast. Observable.**
+A web application firewall engine for [Traefik](https://traefik.io), written in Go. It runs the
+[OWASP Core Rule Set](https://coreruleset.org) unmodified, gives the same verdicts as
+[Coraza](https://github.com/corazawaf/coraza), and uses a fraction of the CPU time.
 
-Yxorp is a high-performance Web Application Firewall (WAF) and Reverse Proxy engineered in Go. It serves as a robust security gateway, delivering enterprise-grade protection, load balancing, and real-time observability with a modern, developer-centric architecture.
+It also does four things a rule engine usually does not: it understands GraphQL and OpenAPI, it
+limits the work one request can cause, it explains every block, and it can learn what normal
+traffic looks like and suggest rules.
 
-## 🚀 Key Achievements
+> **Status: new.** The test results below are real, but nobody has run this in production and
+> nobody independent has reviewed its security. Start in `mode: detect`.
 
-*   **Maximized Reliability**: Achieved **zero cascading failures** during backend outages by implementing **Per-Backend Circuit Breakers** with automatic half-open recovery, ensuring 99.9% service availability even when individual upstream targets fail.
-*   **Enforced Traffic Fairness**: Delivered **precise request throttling** (configurable up to 10k+ req/min) by replacing standard counters with a **Token Bucket Algorithm**, ensuring smooth traffic flow and preventing "double-window" bursts.
-*   **Eliminated DoS Vectors**: Mitigated **100% of large-payload DoS attacks** in testing by implementing **Streaming Body Size Limits** (`MaxBytesReader`) at the middleware layer, rejecting malicious uploads before they consume memory.
-*   **Enhanced Observability**: Reduced incident response time by providing a **Real-Time SPA Dashboard** with **<100ms data latency**, built with atomic counters and a dedicated high-performance metrics API.
-*   **Production-Ready Deployment**: Achieved **<5 minute deployment time** with **Docker Compose**, including integrated **Prometheus + Grafana** monitoring stack with pre-configured dashboards and 11 alerting rules.
+## Results
 
-## 🛠 Technical Architecture
+Coraza v3.9.0, Core Rule Set v4.30.0, Traefik v3.8.3. Method, raw results and caveats are in
+[bench/](bench/README.md), and `bench/run.sh` repeats every measurement.
 
-Yxorp is built on a modular, zero-dependency Go architecture designed for speed and maintainability.
+**Same verdicts**
 
-*   **Core Engine**: Go (Golang) 1.23+ using `net/http/httputil` for robust proxying.
-*   **Concurrency**: Heavy utilization of **Goroutines** and `sync/atomic` for non-blocking metric collection.
-*   **Frontend**: Lightweight **Single Page Application (SPA)** with a custom "Deep Black" theme, requiring zero external CDN dependencies.
-*   **Storage**: File-based dynamic configuration with **Hot Reloading** (no restart required).
-*   **Monitoring**: Native **Prometheus** metrics integration with **Grafana** visualization support.
-*   **Deployment**: **Docker Compose** stack with multi-stage builds, security hardening, and container orchestration.
+| | yxorp | Coraza |
+|---|---|---|
+| Core Rule Set regression tests, as Go middleware | 5,193 of 5,193 | 5,193 of 5,193 |
+| The same tests through a real Traefik | 5,182 (own plugin) | 5,095 (ForwardAuth) |
+| Everyday attacks blocked, paranoia level 1 | 12 of 14 | 12 of 14 |
+| Ordinary requests blocked by mistake | 0 of 11 | 1 of 11, a GraphQL query |
 
-## 📦 Features
+In the first row, 21 tests expect what a Go server does rather than what Apache does;
+both engines use nearly the same list of those. The 87 extra tests in the second row are not
+better detection: Coraza was measured behind ForwardAuth, which never shows a WAF the response.
+The regression suite checks one rule per request, so a second tool compares *all* rules that fire
+in both engines on attack requests that were mutated and moved around: no difference that Coraza
+does not also have with itself.
 
-### Security & Compliance
--   **36 WAF Rules**: Comprehensive protection against OWASP Top 10, including SQLi, XSS, RCE, SSRF, and zero-day exploits.
--   **Smart Rate Limiting**: Token bucket algorithm with client identification via `X-Forwarded-For` to prevent IP spoofing behind load balancers.
--   **Body Size Enforcement**: Configurable limits (default 10MB) to prevent memory exhaustion and DoS attacks.
--   **API Authentication**: Bearer token authentication for administrative endpoints.
+**Less CPU time per request**
 
-### Reliability & Performance
--   **Load Balancing**: Round-robin distribution across multiple upstream targets with automatic failover.
--   **Circuit Breakers**: Per-backend state machines prevent routing to unhealthy instances with automatic recovery detection.
--   **Health Checks**: Active TCP probing every 10 seconds to auto-discover backend recovery.
--   **Graceful Degradation**: Component-level failure isolation ensures core functionality remains operational.
+| Request | Coraza | Coraza, fastest setup | yxorp |
+|---|---|---|---|
+| GET, three headers | 1.3 ms | 1.2 ms | **0.16 ms** |
+| GET, browser headers and query string | 3.6 ms | 2.1 ms | **0.48 ms** |
+| POST, 2 KB JSON | 30 ms | 3.9 ms | **1.0 ms** |
+| POST, 64 KB JSON | 1,487 ms | 63 ms | **13 ms** |
+| POST, 18 KB JSON with 900 fields | 618 ms | 146 ms | **26 ms** |
 
-### Observability & Monitoring
--   **Prometheus Metrics**: Native metrics export with 50+ indicators covering requests, latency, errors, and system health.
--   **Grafana Dashboards**: Pre-configured visualization with 12 panels for real-time traffic analysis.
--   **Structured Logging**: JSON-formatted logs with request IDs for distributed tracing.
--   **Real-Time Dashboard**: Built-in SPA dashboard with <100ms data latency for live monitoring.
+That is 3 to 8 times less than Coraza with its RE2 add-on and literal prefilter, on a busy laptop:
+trust the proportions, not the milliseconds. It is inspection only. The network hop between Traefik
+and yxorp comes on top and has not been measured.
 
-## 🏁 Getting Started
+## Try it
 
-### Quick Start with Docker (Recommended)
-
-The fastest way to get Yxorp running with full monitoring stack:
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/yxorp.git
-cd yxorp
-
-# Configure environment
-cp .env.example .env
-# Edit .env and set WAF_API_KEY to a secure random key
-
-# Start the complete stack
-docker compose up -d
+```sh
+cd deploy && docker compose up --build
+curl 'http://127.0.0.1:8080/?q=hello'                      # 200
+curl -g 'http://127.0.0.1:8080/?q=<script>alert(1)</script>'  # 403
+docker compose logs yxorp                                  # why
 ```
 
-**Services Available:**
-- **WAF Proxy**: [http://localhost:8080](http://localhost:8080) - Main traffic gateway
-- **Metrics API**: [http://localhost:8081/metrics](http://localhost:8081/metrics) - Prometheus metrics
-- **Grafana**: [http://localhost:3000](http://localhost:3000) - Dashboards (admin/admin)
-- **Prometheus**: [http://localhost:9090](http://localhost:9090) - Metrics database
+Or ask about one request without running a server:
 
-📘 See [DOCKER-QUICKSTART.md](DOCKER-QUICKSTART.md) for detailed instructions and troubleshooting.
+```console
+$ go run ./cmd/yxorp explain request.txt
+Decision: BLOCK with status 403
+Score:    5, blocks from 5
+Work:     20646 units, limit 50000000
 
-### Prerequisites
--   Docker 20.10+ and Docker Compose 2.0+ (for containerized deployment)
--   **OR** Go 1.23+ (for source builds)
-
-### Installation from Source
-
-1.  **Clone the repository:**
-    ```bash
-    git clone https://github.com/yourusername/yxorp.git
-    cd yxorp
-    ```
-
-2.  **Build and run:**
-    ```bash
-    go build -o yxorp-waf ./cmd/waf
-    ./yxorp-waf
-    ```
-    *   **Proxy Port**: `8080` (Traffic)
-    *   **Metrics Port**: `8081` (Admin API)
-
-3.  **Access the Dashboard:**
-    Open [http://localhost:8081](http://localhost:8081) to view real-time traffic and manage configuration.
-
-## ⚙️ Configuration
-
-Yxorp fully supports **Hot Reloading**. Changes to `configs/rules.yaml` or via the Dashboard Settings are applied instantly without restart.
-
-```yaml
-server:
-  port: "8080"
-  api_key: "${WAF_API_KEY}"  # From environment variable
-  
-proxy:
-  targets:
-    - "https://primary-api.com"
-    - "https://backup-api.com"
-  max_request_size: 2097152  # 2MB
-  
-security:
-  max_body_size: 10485760  # 10MB
-  rate_limit:
-    enabled: true
-    requests_per_minute: 100
-  rules:
-    - name: "SQL Injection Prevention"
-      pattern: "(?i)(UNION\\s+SELECT|DROP\\s+TABLE)"
-      location: "headers"
+SCORE  RULE    LEVEL  SEVERITY  FIELD    MESSAGE
++5     942100  1      critical  ARGS:id  SQL Injection Attack Detected via libinjection
 ```
 
-For production deployment configuration, see [DEPLOYMENT.md](DEPLOYMENT.md).
+[deploy/README.md](deploy/README.md) covers installation, the plugin's options and the settings that
+matter for security. [deploy/yxorp/yxorp.yml](deploy/yxorp/yxorp.yml) lists every setting.
 
-## 📊 API Reference
+## How it works
 
-All admin endpoints require Bearer token authentication (configured via `WAF_API_KEY` environment variable).
-
-### Admin Endpoints
-
-| Endpoint | Method | Description | Auth Required |
-| :--- | :--- | :--- | :--- |
-| `/metrics` | GET | Prometheus metrics export | No |
-| `/api/stats` | GET | Real-time system metrics (Goroutines, RAM, Uptime) | Yes |
-| `/api/logs` | GET | Recent security events and request logs | Yes |
-| `/api/rules` | GET | List active WAF security rules | Yes |
-| `/api/config` | GET | Retrieve current configuration | Yes |
-| `/api/config` | POST | Hot-patch configuration (no restart) | Yes |
-| `/api/backends` | GET | Backend health status and circuit breaker states | Yes |
-| `/api/degradation` | GET | Component degradation status | Yes |
-
-### Example Usage
-
-```bash
-# Set your API key
-export WAF_API_KEY="your-secret-key-here"
-
-# Get system statistics
-curl -H "Authorization: Bearer $WAF_API_KEY" \
-  http://localhost:8080/api/stats
-
-# View recent logs
-curl -H "Authorization: Bearer $WAF_API_KEY" \
-  http://localhost:8080/api/logs
-
-# Check backend health
-curl -H "Authorization: Bearer $WAF_API_KEY" \
-  http://localhost:8080/api/backends
+```
+client ──> Traefik ── plugin ──> yxorp ── parse ── rules ── score ── verdict
+              │                    ├── GraphQL, OpenAPI
+              v                    └── endpoint profiles
+           your app  ── response ──> yxorp
 ```
 
-## 🎯 Testing & Demo
+Traefik interprets its plugins, and scanning text in an interpreter is far too slow. So the plugin
+only passes messages on, and the engine runs as a normal Go process next to Traefik. Traefik's
+ForwardAuth works too, without response inspection.
 
-The Docker Compose stack includes an interactive demo backend with built-in attack simulation:
+The Core Rule Set has about 700 rules, and most of them look at the same fields. The speed comes from
+not repeating work:
 
-1. Start the stack: `docker compose up -d`
-2. Open [http://localhost:8080](http://localhost:8080) in your browser
-3. Click test buttons to simulate:
-   - SQL Injection attacks
-   - XSS attempts
-   - Path traversal exploits
-   - Rate limit testing
-4. View blocked requests in real-time on the Grafana dashboard
+1. **Transform once.** Rules that decode a field in the same way share the result.
+2. **Scan once.** Most patterns can only match text that contains certain words. One pass over
+   each value finds the words of all rules together, and rules without a hit are skipped.
+3. **RE2** runs what is left, in time proportional to the input.
 
-## 📚 Documentation
+A skipped rule that should have matched would be a hole, so tests compare verdicts with the shortcut
+on and off, and with Coraza.
 
-- **[DOCKER-QUICKSTART.md](DOCKER-QUICKSTART.md)** - Quick start guide for Docker deployment
-- **[DEPLOYMENT.md](DEPLOYMENT.md)** - Comprehensive production deployment guide with architecture, monitoring, and security best practices
+## Beyond the rule set
 
-## 🤝 Contributing
+**API awareness.** GraphQL syntax looks like SQL to many rules. On GraphQL paths yxorp parses the
+query and gives the rules only the values a client chose, so an ordinary query passes and an
+injection inside an argument is still caught. It reports queries that are too deep or too wide. With
+an OpenAPI document it also reports requests the document does not allow. Both can report only, or
+count towards blocking.
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+**A limit per request.** Every inspection step costs units, counted the same way each time. A request
+that goes over the limit (roughly 0.2 to 0.6 s of CPU by default) is refused, so a crafted request
+cannot occupy a core for long.
 
-## 📜 License
+**Explained blocks.** The log says which field matched, what it looked like after decoding, which
+rules fired and how many points each one added. The client only sees a request id.
 
-MIT License
+**Learning mode.** yxorp can record the shape of normal parameters per endpoint (types, lengths, kinds
+of characters; almost no values are stored) and suggest rules with the evidence for them. It never applies one:
+a person copies it into a rule file.
+
+## What it does not do
+
+- It runs the SecLang that the Core Rule Set uses, not all of ModSecurity's. Unsupported
+  directives, variables and actions are errors at startup, never ignored.
+- Two of the 14 everyday attacks pass, with Coraza too: SQL injection in a custom header, which no
+  rule reads at paranoia level 1, and a path traversal that Traefik resolves before any WAF sees it.
+- It does not limit request rates, detect bots or manage certificates. Traefik does the first and last.
+- WebSocket messages, server-sent events and two-way gRPC streams are not inspected.
+
+## Code
+
+| | |
+|---|---|
+| `seclang` | parses rule files |
+| `engine` | compiles and evaluates rules |
+| `internal/transform`, `internal/operator` | decoding functions; pattern, phrase and injection matching |
+| `internal/fields` | splits HTTP messages: forms, multipart, JSON, XML, cookies |
+| `internal/apiaware`, `internal/learn` | GraphQL and OpenAPI; endpoint profiles |
+| `internal/server`, `cmd/yxorp`, `plugin` | the service, the command and the Traefik plugin |
+| `bench` | the comparison with Coraza |
+
+```sh
+go test ./...                                                  # unit tests
+TRAEFIK_BIN=/path/to/traefik go test -tags e2e ./deploy/e2e    # plugin inside a real Traefik
+```
+
+[docs/plan.md](docs/plan.md) has the design and the service protocol.
+
+The first version of yxorp was a reverse proxy with a small WAF of its own. It is kept under the tag
+`v1`.
+
+## Credits
+
+The rules are the work of the [OWASP Core Rule Set](https://coreruleset.org) project (Apache 2.0).
+Coraza was the reference for how they are meant to behave, and parts of its configuration are used in
+the bench and as a model for the base rules (Apache 2.0). SQL and XSS detection uses
+[libinjection-go](https://github.com/corazawaf/libinjection-go), regular expressions use
+[go-re2](https://github.com/wasilibs/go-re2). The table for `%uXXXX` characters comes from ModSecurity.

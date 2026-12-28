@@ -14,8 +14,13 @@ import (
 	"github.com/naveenchander30/yxorp/engine"
 )
 
+// judge compiles the whole rule set, which takes a minute under the race detector. It uses one
+// goroutine, so there is nothing to find; package engine has the concurrent tests.
 func judge(t *testing.T, cfg Config, reqs ...*engine.Request) []engine.Decision {
 	t.Helper()
+	if raceEnabled {
+		t.Skip("one goroutine")
+	}
 	if err := cfg.validate(); err != nil {
 		t.Fatal(err)
 	}
