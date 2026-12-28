@@ -1,0 +1,26 @@
+# Traefik static configuration for ENGINE=yxorp-plugin. run.sh copies this directory and the
+# plugin to .run/traefik-plugin and starts Traefik there.
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+entryPoints:
+  guarded:            # every request is checked by the WAF decision service first
+    address: "127.0.0.1:18090"
+    http:
+      # Traefik's default rewrites every ';' in a query string to '&'. Forward it as %3B
+      # instead, so the WAF and the application both see what the client sent.
+      encodeQuerySemicolons: true
+  unguarded:          # same upstream with no WAF, to measure what the check costs
+    address: "127.0.0.1:18091"
+    http:
+      encodeQuerySemicolons: true
+providers:
+  file:
+    filename: dynamic.yml
+log:
+  level: WARN
+experimental:
+  abortOnPluginFailure: true
+  localPlugins:
+    yxorp:
+      moduleName: github.com/naveenchander30/yxorp

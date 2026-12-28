@@ -1,13 +1,16 @@
 #!/usr/bin/env bash
 # Runs the measurements described in README.md.
 #
-#   ./run.sh regress-inline    Core Rule Set regression suite against Coraza as Go middleware
+#   ./run.sh regress-inline    Core Rule Set regression suite, the engine as Go middleware
 #   ./run.sh regress-traefik   the same suite through Traefik and its ForwardAuth middleware
 #   ./run.sh probes            25 hand-written requests through Traefik
 #   ./run.sh cpu               CPU time per request, in process
 #   ./run.sh all               all of the above
 #
 # Environment:
+#   ENGINE           what the first three measure: coraza (default), yxorp, or yxorp-plugin (yxorp
+#                    with its own service and Traefik plugin, which also inspects responses;
+#                    not for regress-inline). cpu always compares all
 #   TRAEFIK_BIN      the Traefik binary (default: traefik on PATH)
 #   RESULTS          where result files go (default: results)
 #   BENCH_CPUS       processors the CPU benchmark may use, as taskset writes them (e.g. 0-3)
@@ -32,6 +35,16 @@ UNGUARDED=127.0.0.1:18091
 UPSTREAM=127.0.0.1:19001
 DECIDE=127.0.0.1:19500
 INLINE=127.0.0.1:18092
+
+ENGINE=${ENGINE:-coraza}
+DECIDER=(-engine "$ENGINE")
+VIA="Traefik ForwardAuth"
+case $ENGINE in
+  coraza) NAME=Coraza ;;
+  yxorp) NAME=yxorp ;;
+  yxorp-plugin) NAME=yxorp; VIA="Traefik with its plugin"; DECIDER=(-engine yxorp -mode service) ;;
+  *) echo "run.sh: unknown ENGINE $ENGINE" >&2; exit 2 ;;
+esac
 
 die() { echo "run.sh: $*" >&2; exit 1; }
 
@@ -76,6 +89,7 @@ wait_for_200() { # url, what it is
 build() {
   mkdir -p "$BIN" "$RESULTS"
   go build -o "$BIN/" ./cmd/...
+  (cd .. && go build -o "bench/$BIN/yxorp" ./cmd/yxorp)
 }
 
 # Starts the backend, the decision service and Traefik. Arguments go to the decision service.
@@ -83,37 +97,52 @@ start_stack() {
   [[ -n $TRAEFIK ]] || die "Traefik not found: put it on PATH or set TRAEFIK_BIN (see README.md)"
   need_free "$GUARDED" "$UNGUARDED" "$UPSTREAM" "$DECIDE"
   start upstream "$BIN/upstream" -addr "$UPSTREAM"
-  start decide "$BIN/decide" -addr "$DECIDE" "$@"
-  ( cd traefik && exec "$TRAEFIK" --configFile=traefik.yml ) >"$RUN/traefik.out" 2>"$RUN/traefik.err" &
+  if [[ ${1:-} == product ]]; then # the real service, as a user runs it
+    start decide "$BIN/yxorp" serve -listen "$DECIDE" -admin-listen ""
+  else
+    start decide "$BIN/decide" "${DECIDER[@]}" -addr "$DECIDE" "$@"
+  fi
+  local dir=traefik
+  if [[ $ENGINE == yxorp-plugin ]]; then
+    dir=$RUN/traefik-plugin
+    local src=$dir/plugins-local/src/github.com/naveenchander30/yxorp
+    rm -rf "$dir" && mkdir -p "$src/plugin"
+    cp traefik-plugin/*.yml "$dir/" && cp ../.traefik.yml ../go.mod "$src/" && cp ../plugin/*.go "$src/plugin/"
+    rm -f "$src"/plugin/*_test.go
+  fi
+  ( cd "$dir" && exec "$TRAEFIK" --configFile=traefik.yml ) >"$RUN/traefik.out" 2>"$RUN/traefik.err" &
   pids+=($!)
   wait_for_200 "http://$DECIDE/healthz" "the decision service"
   wait_for_200 "http://$GUARDED/" "Traefik"
 }
 
 regress_inline() {
-  echo "== regression suite, Coraza as Go middleware (the reference)"
+  [[ $ENGINE != yxorp-plugin ]] || die "regress-inline has no Traefik: use ENGINE=yxorp"
+  echo "== regression suite, $NAME as Go middleware"
+  local overrides=third_party/coraza/ftw-overrides.yml
+  [[ $ENGINE == yxorp ]] && overrides=ftw/yxorp-inline-overrides.yml
   need_free "$INLINE"
-  start inline "$BIN/decide" -mode inline -addr "$INLINE" -profile crs-test -waf-log "$RUN/inline-waf.log"
+  start inline "$BIN/decide" "${DECIDER[@]}" -mode inline -addr "$INLINE" -profile crs-test -waf-log "$RUN/inline-waf.log"
   wait_for_200 "http://$INLINE/" "the inline WAF"
   "$BIN/regress" -target "$INLINE" -waf-log "$RUN/inline-waf.log" \
-    -overrides third_party/coraza/ftw-overrides.yml \
-    -label "Coraza as Go middleware" -out "$RESULTS/regress-coraza-inline.json" ${only[@]+"${only[@]}"}
+    -overrides "$overrides" \
+    -label "$NAME as Go middleware" -out "$RESULTS/regress-$ENGINE-inline.json" ${only[@]+"${only[@]}"}
   stop_all
 }
 
 regress_traefik() {
-  echo "== regression suite, Coraza behind Traefik ForwardAuth"
+  echo "== regression suite, $NAME behind $VIA"
   start_stack -profile crs-test -decisions none -waf-log "$RUN/traefik-waf.log"
   "$BIN/regress" -target "$GUARDED" -waf-log "$RUN/traefik-waf.log" \
     -overrides ftw/traefik-overrides.yml \
-    -label "Coraza behind Traefik ForwardAuth" -out "$RESULTS/regress-coraza-traefik.json" ${only[@]+"${only[@]}"}
+    -label "$NAME behind $VIA" -out "$RESULTS/regress-$ENGINE-traefik.json" ${only[@]+"${only[@]}"}
   stop_all
 }
 
 probes() {
-  echo "== probes, Coraza behind Traefik ForwardAuth (blocking, paranoia level 1)"
-  start_stack -profile default -decisions blocked
-  ./probes.sh "$GUARDED" "$RUN/decide.out" | tee "$RESULTS/probes-coraza-traefik.txt"
+  echo "== probes, $NAME behind $VIA (blocking, paranoia level 1)"
+  if [[ $ENGINE == yxorp-plugin ]]; then start_stack product; else start_stack -profile default -decisions blocked; fi
+  ./probes.sh "$GUARDED" "$RUN/decide.out" | tee "$RESULTS/probes-$ENGINE-traefik.txt"
   stop_all
 }
 
@@ -122,7 +151,7 @@ cpu() {
   local pin=()
   [[ -n ${BENCH_CPUS:-} ]] && pin=(taskset -c "$BENCH_CPUS")
   # shellcheck disable=SC2086  # CPUBENCH_FLAGS is a list of flags
-  ${pin[@]+"${pin[@]}"} "$BIN/cpubench" ${CPUBENCH_FLAGS:-} -out "$RESULTS/cpu.json"
+  ${pin[@]+"${pin[@]}"} "$BIN/cpubench" -engines coraza,coraza-re2,yxorp ${CPUBENCH_FLAGS:-} -out "$RESULTS/cpu.json"
 }
 
 case ${1:-} in

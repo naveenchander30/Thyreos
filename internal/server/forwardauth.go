@@ -31,6 +31,7 @@ func (s *Server) handleForwardAuth(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	req := fromForwardAuth(r, body)
+	req.BodyTruncated = over
 	id := newID()
 	tx, d := s.begin(id, req, infoOf(req), over)
 	s.closeTx(tx) // ForwardAuth never shows the response

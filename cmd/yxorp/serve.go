@@ -79,6 +79,12 @@ func runServer(ctx context.Context, hup <-chan os.Signal, args []string, stdout,
 	if err != nil {
 		return err
 	}
+	if cfg.Learn.Enabled {
+		if cfg.learned, err = openLearning(cfg.Learn.File, logger); err != nil {
+			return err
+		}
+		defer cfg.learned.save()
+	}
 	eng, err := build(cfg)
 	if err != nil {
 		return fmt.Errorf("build the engine: %w", err)
@@ -102,6 +108,9 @@ func runServer(ctx context.Context, hup <-chan os.Signal, args []string, stdout,
 		return err
 	}
 	defer srv.Close()
+	if cfg.learned != nil {
+		srv.HandleAdmin("GET /admin/learn/", cfg.learned.handler())
+	}
 
 	main, err := net.Listen("tcp", cfg.Listen)
 	if err != nil {
@@ -119,6 +128,9 @@ func runServer(ctx context.Context, hup <-chan os.Signal, args []string, stdout,
 	logger.Info("ready", "listen", main.Addr().String(), "mode", cfg.Mode, "paranoia_level", cfg.ParanoiaLevel)
 
 	ctx, cancel := context.WithCancel(ctx)
+	if cfg.learned != nil {
+		go cfg.learned.saveEvery(ctx, 5*time.Minute)
+	}
 	reloads := make(chan struct{})
 	go func() {
 		defer close(reloads)
@@ -151,8 +163,9 @@ func reload(srv *server.Server, file *logFile, running Config, load func() (Conf
 			return nil, err
 		}
 		if cfg.fixed() != running.fixed() {
-			logger.Warn("addresses, limits, on_error and log settings only change with a restart")
+			logger.Warn("addresses, body and transaction limits, on_error, learn and log settings only change with a restart")
 		}
+		cfg.learned = running.learned
 		return build(cfg)
 	})
 	if err != nil {

@@ -54,6 +54,7 @@ func (s *Server) handleRequest(w http.ResponseWriter, r *http.Request) {
 	req := &engine.Request{
 		Method: head.Method, URI: head.URI, Proto: head.Proto, RemoteAddr: head.RemoteAddr,
 		Headers: toHeaders(head.Headers), Body: body,
+		BodyTruncated: over || head.BodyTruncated,
 	}
 	id, info := newID(), infoOf(req)
 	tx, d := s.begin(id, req, info, over)

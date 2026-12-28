@@ -1,0 +1,23 @@
+http:
+  routers:
+    guarded:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [guarded]
+      middlewares: [waf]
+      service: app
+    unguarded:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [unguarded]
+      service: app
+  middlewares:
+    waf:
+      plugin:
+        yxorp:
+          serviceURL: "http://127.0.0.1:19500"
+          timeout: 30s
+          inspectResponses: true
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:19001"

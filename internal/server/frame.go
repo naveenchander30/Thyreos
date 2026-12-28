@@ -61,6 +61,7 @@ type requestHead struct {
 	RemoteAddr     string   `json:"remote_addr"`
 	Headers        []header `json:"headers"`
 	ExpectResponse bool     `json:"expect_response"`
+	BodyTruncated  bool     `json:"body_truncated"` // the body is only the start of what was sent
 }
 
 type responseHead struct {
