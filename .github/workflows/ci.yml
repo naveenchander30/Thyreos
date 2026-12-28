@@ -1,0 +1,101 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  TRAEFIK_VERSION: v3.8.3
+  TRAEFIK_SHA256: 363fd1d499dd6a17b9acab8650a254f9d3581f115c0d46c8f6ad21fc98743cd1
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, cache-dependency-path: "**/go.sum"}
+      - name: Formatting
+        run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go vet ./...
+      - run: go vet -tags e2e ./deploy/e2e
+      - run: go test ./...
+      - name: Bench module
+        working-directory: bench
+        run: go vet ./... && go test ./...
+
+  race:
+    name: Race detector
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod}
+      - run: go test -race ./engine ./internal/server ./internal/learn ./plugin ./cmd/...
+
+  rules:
+    name: Core Rule Set, ${{ matrix.name }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: engine, engine: thyreos, command: regress-inline, result: regress-thyreos-inline.json}
+          - {name: through Traefik, engine: thyreos-plugin, command: regress-traefik, result: regress-thyreos-plugin-traefik.json}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: bench/go.mod, cache-dependency-path: "**/go.sum"}
+      - name: Install Traefik
+        run: |
+          curl -fsSL --retry 3 -o traefik.tar.gz \
+            "https://github.com/traefik/traefik/releases/download/$TRAEFIK_VERSION/traefik_${TRAEFIK_VERSION}_linux_amd64.tar.gz"
+          echo "$TRAEFIK_SHA256  traefik.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/traefik" && tar -xzf traefik.tar.gz -C "$RUNNER_TEMP/traefik" traefik
+          echo "TRAEFIK_BIN=$RUNNER_TEMP/traefik/traefik" >> "$GITHUB_ENV"
+      - name: Run the rule set's own tests
+        working-directory: bench
+        run: ./run.sh ${{ matrix.command }}
+        env:
+          ENGINE: ${{ matrix.engine }}
+          RESULTS: .run/ci
+      - name: Compare with the stored results
+        working-directory: bench
+        run: ./check.py .run/ci/${{ matrix.result }} results/${{ matrix.result }}
+      - name: Plugin inside a real Traefik
+        if: matrix.engine == 'thyreos-plugin'
+        run: go test -count=1 -tags e2e ./deploy/e2e
+
+  docker:
+    name: Docker demo
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - run: docker compose up --build --detach
+        working-directory: deploy
+      - name: An ordinary request passes, an attack does not
+        run: |
+          status() { curl -g -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/?q=$1" || true; }
+          for _ in $(seq 60); do [ "$(status hello)" = 200 ] && break; sleep 1; done
+          test "$(status hello)" = 200
+          test "$(status '<script>alert(1)</script>')" = 403
+      - if: failure()
+        run: docker compose logs
+        working-directory: deploy
