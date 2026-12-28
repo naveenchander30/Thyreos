@@ -1,0 +1,90 @@
+     1247 ms  JSON text, random letters                    block 413  50.6M units, answer 1 KB  inspection exceeded its work limit
+      858 ms  JSON 1,000 values of 1 KB                    allow   0  46.2M units, answer 0 KB  
+      792 ms  JSON text, random punctuation                block 413  50.6M units, answer 5 KB  inspection exceeded its work limit
+      735 ms  form 999 names of 1 KB                       block 413  50.2M units, answer 0 KB  inspection exceeded its work limit
+      676 ms  JSON text of "éé"                            allow   0  34.1M units, answer 0 KB  
+      647 ms  JSON text of all prefilter words             block 403  47.5M units, answer 3 KB  Inbound Anomaly Score Exceeded (Total Score: 25)
+      615 ms  query of 1 MB                                block 403  44.1M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 5)
+      610 ms  JSON text of "&#x"                           allow   0  34.5M units, answer 0 KB  
+      610 ms  User-Agent of 900 KB                         allow   0  34.5M units, answer 0 KB  
+      590 ms  cookies                                      block 413  59.2M units, answer 0 KB  inspection exceeded its work limit
+      558 ms  JSON text of "<a "                           allow   0  33.9M units, answer 0 KB  
+      521 ms  JSON text of "<"                             allow   0  27.3M units, answer 0 KB  
+      503 ms  GraphQL spreads                              allow   0  42.8M units, answer 0 KB  
+      501 ms  JSON text of "http://"                       allow   0  34.4M units, answer 0 KB  
+      476 ms  form 999 values of 1 KB                      allow   0  31.3M units, answer 0 KB  
+      455 ms  JSON text of "' or "                         allow   0  33.2M units, answer 0 KB  
+      413 ms  GraphQL operations                           allow   0  39.3M units, answer 0 KB  
+      401 ms  GraphQL directives                           allow   0  36.0M units, answer 0 KB  
+      395 ms  address of 1 MB                              block 403  43.3M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 10)
+      350 ms  JSON text of "<!--"                          block 403  30.4M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 5)
+      345 ms  JSON text of "/*"                            block 403  27.0M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 5)
+      343 ms  JSON text of "union all "                    allow   0  37.1M units, answer 0 KB  
+      312 ms  GraphQL comments                             allow   0  24.1M units, answer 0 KB  
+      310 ms  JSON text of "${"                            block 403  26.2M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 5)
+      299 ms  JSON text of "a=b "                          allow   0  34.1M units, answer 0 KB  
+      297 ms  form of %                                    allow   0  27.3M units, answer 0 KB  
+      292 ms  GraphQL open braces                          allow   0  32.4M units, answer 0 KB  
+      286 ms  GraphQL fields                               allow   0  35.7M units, answer 0 KB  
+      284 ms  JSON text of "on a="                         allow   0  34.8M units, answer 0 KB  
+      278 ms  JSON text of "select "                       allow   0  38.7M units, answer 0 KB  
+      277 ms  JSON text of "*/"                            allow   0  27.0M units, answer 0 KB  
+      275 ms  GraphQL aliases                              allow   0  37.2M units, answer 0 KB  
+      274 ms  JSON text of "../"                           block 403  28.6M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 10)
+      268 ms  JSON text of "="                             allow   0  24.1M units, answer 0 KB  
+      251 ms  20,000 headers                               allow   0  10.5M units, answer 0 KB  
+      243 ms  JSON text of "%u0041"                        allow   0  16.8M units, answer 0 KB  
+      235 ms  GraphQL small strings                        allow   0  19.9M units, answer 0 KB  
+      232 ms  GraphQL list values                          allow   0  34.6M units, answer 0 KB  
+      231 ms  JSON text of "eval("                         block 403  34.6M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 10)
+      210 ms  JSON text of "a"                             allow   0  29.1M units, answer 0 KB  
+      208 ms  JSON text of "data:"                         allow   0  31.5M units, answer 0 KB  
+      203 ms  GraphQL block strings                        allow   0  19.4M units, answer 0 KB  
+      202 ms  JSON text of "-"                             allow   0  25.2M units, answer 0 KB  
+      201 ms  JSON 1,000 levels, long names                allow   0  28.8M units, answer 0 KB  
+      198 ms  JSON text of "|"                             allow   0  25.2M units, answer 0 KB  
+      190 ms  JSON text of "1e"                            allow   0  29.1M units, answer 0 KB  
+      185 ms  JSON text of "%25"                           allow   0  17.5M units, answer 0 KB  
+      182 ms  one header of 900 KB                         allow   0  12.3M units, answer 0 KB  
+      180 ms  JSON text of " "                             allow   0  24.1M units, answer 0 KB  
+      170 ms  JSON text of "("                             allow   0  25.2M units, answer 0 KB  
+      165 ms  JSON text of "."                             allow   0  24.1M units, answer 0 KB  
+      164 ms  JSON text of "{{"                            allow   0  24.1M units, answer 0 KB  
+      162 ms  JSON text of "--"                            allow   0  25.2M units, answer 0 KB  
+      158 ms  20,000 times the same header                 allow   0  12.1M units, answer 0 KB  
+      156 ms  JSON text of "a@"                            allow   0  28.2M units, answer 0 KB  
+      151 ms  JSON text of ";"                             allow   0  24.1M units, answer 0 KB  
+      150 ms  JSON text of "@@"                            allow   0  24.1M units, answer 0 KB  
+      148 ms  JSON text of "~"                             allow   0  23.1M units, answer 0 KB  
+      143 ms  JSON text of "0x"                            allow   0  28.1M units, answer 0 KB  
+      141 ms  JSON text of "\\\\"                          allow   0  12.2M units, answer 0 KB  
+      138 ms  form of &                                    allow   0   5.3M units, answer 0 KB  
+      135 ms  JSON text of "'"                             allow   0  24.1M units, answer 0 KB  
+      130 ms  JSON text of "$("                            allow   0  25.2M units, answer 0 KB  
+      126 ms  XML entities                                 allow   0   7.1M units, answer 0 KB  
+      124 ms  JSON text of "`"                             allow   0  24.1M units, answer 0 KB  
+      117 ms  multipart many parameters                    block 400   1.1M units, answer 0 KB  Multipart request body failed strict validation
+      105 ms  JSON text of "\\n"                           allow   0  13.7M units, answer 0 KB  
+      103 ms  GraphQL fragments that double                allow   0   9.8M units, answer 0 KB  
+       82 ms  cookies without value                        allow   0  11.1M units, answer 0 KB  
+       73 ms  multipart empty parts                        block 400   1.1M units, answer 0 KB  Too many arguments
+       61 ms  content type with parameters                 block 403  13.8M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 10)
+       59 ms  JSON many empty objects                      allow   0   1.1M units, answer 0 KB  
+       54 ms  JSON text of "\\u0000"                       block 403   4.6M units, answer 1 KB  Inbound Anomaly Score Exceeded (Total Score: 5)
+       52 ms  JSON wide at 900 levels                      block 400   0.9M units, answer 0 KB  Failed to parse request body: JSON: flattened name
+       47 ms  multipart one long header                    block 400   1.1M units, answer 0 KB  Multipart request body failed strict validation
+       40 ms  multipart small parts                        block 400   1.1M units, answer 0 KB  Too many arguments
+       28 ms  multipart many header lines                  block 400   1.1M units, answer 0 KB  Failed to parse request body: MULTIPART: too many 
+       13 ms  XML open tags                                block 400   1.1M units, answer 0 KB  Failed to parse request body: XML: max recursion r
+       12 ms  JSON open objects                            block 400   1.1M units, answer 0 KB  Failed to parse request body: JSON: max recursion 
+       12 ms  JSON open brackets                           block 400   1.1M units, answer 0 KB  Failed to parse request body: JSON: max recursion 
+       11 ms  GraphQL batch                                block 400   1.1M units, answer 0 KB  Too many arguments
+       11 ms  XML nested entity declarations               block 400   1.1M units, answer 0 KB  Failed to parse request body: XML: DOCTYPE with an
+       11 ms  XML many small texts                         block 400   1.1M units, answer 0 KB  Too many arguments
+       10 ms  multipart near boundaries                    block 400   1.1M units, answer 0 KB  Multipart request body failed strict validation
+        9 ms  GraphQL variables                            block 400   0.5M units, answer 0 KB  Too many arguments
+        9 ms  form of a&                                   block 400   1.1M units, answer 0 KB  Too many arguments
+        7 ms  XML many attributes                          block 400   1.1M units, answer 0 KB  Too many arguments
+        7 ms  XML <                                        block 400   1.1M units, answer 0 KB  Failed to parse request body: XML: malformed XML t
+        5 ms  XML comments that never end                  block 400   1.1M units, answer 0 KB  Failed to parse request body: XML: malformed XML c
+89 requests, service memory now 188 MB, peak 188 MB

@@ -9,6 +9,8 @@ same requests and the same code around them.
 | Do *all* rules agree with Coraza, not only the tested one? | Mutated attack requests, all rules compared at paranoia level 4 | `./run.sh diff` |
 | What does it do with everyday requests? | 14 attacks and 11 ordinary requests, through Traefik | `./run.sh probes` |
 | What does it cost? | CPU time per request, memory | `./run.sh cpu` |
+| What gets past it? | 179 attacks and 72 ordinary requests, byte for byte, through Traefik | `ENGINE=thyreos-plugin ./run.sh attack` |
+| Does it stay up? | Crafted expensive requests, and ordinary ones at the same time | `ENGINE=thyreos-plugin ./run.sh load` |
 
 `ENGINE` chooses what the regression tests and probes run on: `coraza` (the default), `thyreos`, or
 `thyreos-plugin`, which is Thyreos's own service behind its own Traefik plugin.
@@ -58,6 +60,8 @@ client ──> Traefik :18090 ──ForwardAuth──> decide :19500   (the WAF 
 | `cmd/cpubench` | CPU time per request, with no network |
 | `cmd/diff` | Sends mutated requests to both engines and lists rules that disagree |
 | `probes.sh` | The 25 hand-written requests |
+| `cmd/attack` | 179 attacks and 72 ordinary requests; it is also the application, so it knows what arrived |
+| `cmd/load` | Crafted expensive requests, throughput, and ordinary requests during an attack |
 | `check.py` | Fails if a regression run is worse than a stored one; GitHub runs it on every change |
 | `traefik/`, `traefik-plugin/` | Traefik configuration with ForwardAuth and with the plugin |
 | `ftw/`, `third_party/coraza/` | Which regression tests an engine is expected to answer differently, and why |
@@ -104,6 +108,38 @@ One Traefik default matters more than all of these: it rewrites every `;` in a q
 to `&`, which splits a parameter in two before the WAF reads it. With that default 15 more
 tests fail, among them command injection and SQL injection. `traefik/traefik.yml` therefore
 sets `encodeQuerySemicolons: true`, and a real deployment should too.
+
+### Attacks
+
+`results/attack-thyreos-plugin.txt`: 171 of 179 attacks are stopped, 6 of 72 ordinary requests refused.
+Of the 8 that arrive, 4 are found by the rules at a higher paranoia level, 2 are in places no rule reads at
+level 1 (SQL in a header of the application's own, Basic credentials), and 2 are harmless because of how
+Traefik handles them. All 6 refusals are the rule set taking text for SQL. Coraza gives the same results, except that it refuses one
+of the two harmless requests.
+
+The first run found faults in Thyreos itself, all fixed since: `Upgrade: <any protocol>` opened a tunnel to
+an application that agrees to it, trailers were not inspected, and with `failureMode: open` very large
+headers switched inspection off.
+
+### Load
+
+Laptop with much else running, 4 processors for the service, 6 for Traefik, requests and responses
+inspected. `results/load-*.txt` has everything.
+
+- **Crafted requests:** 89 kinds, up to 1 MB each. None crashed the service, the slowest took about a
+  second, and memory stayed below 260 MB with 64 of them at once.
+- **Throughput:** 1,100 to 1,300 requests per second with the plugin, 6,200 to 8,800 without. A single
+  client waited 8.3 ms instead of 1.3 ms for the median request.
+- **During an attack** by 64 clients that send expensive bodies:
+
+| Size of the bodies | Ordinary requests, median | 99th percentile | Failed |
+|---|---|---|---|
+| no attack | 8 to 9 ms | 17 to 20 ms | 0 |
+| 1 MB | 9.9 ms | 36 ms | 0 |
+| 31 KB | 40 ms | 77 ms | 0 |
+| 8 KB | 43 ms | 113 ms | 0 |
+
+Before the service inspected the smallest message first, the 1 MB row was 490 ms.
 
 ### Probes
 
