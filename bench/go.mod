@@ -1,4 +1,4 @@
-module github.com/yxorp/bench
+module github.com/naveenchander30/yxorp/bench
 
 go 1.26.0
 
