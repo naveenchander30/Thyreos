@@ -1,0 +1,8 @@
+displayName: yxorp WAF
+type: middleware
+import: github.com/naveenchander30/yxorp/plugin
+basePkg: yxorp
+summary: Web application firewall running the OWASP Core Rule Set in a separate yxorp service, for requests and responses.
+
+testData:
+  serviceURL: http://127.0.0.1:9500

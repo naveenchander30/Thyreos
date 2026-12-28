@@ -1,0 +1,21 @@
+http:
+  routers:
+    app:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [web]
+      middlewares: [waf]
+      service: app
+  middlewares:
+    waf:
+      forwardAuth:
+        address: "http://yxorp:9500/forwardauth"
+        forwardBody: true
+        maxBodySize: 1048576         # as max_body in yxorp.yml; Traefik answers 401 above it
+        maxResponseBodySize: 65536
+        preserveRequestMethod: true
+        trustForwardHeader: false    # must stay false: yxorp believes the X-Forwarded headers
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: "http://app:80"
