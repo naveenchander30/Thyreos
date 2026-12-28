@@ -63,6 +63,10 @@ type Match struct {
 	Value         string   `json:"value"`            // what matched, after transformations, cut to 200 bytes
 	Transforms    []string `json:"transforms,omitempty"`
 	ScoreAdded    int      `json:"score_added"`
+
+	// Data is the rule's own log text. It repeats matched values, so it is left out of
+	// JSON: a log that masks Value must not leak it here.
+	Data string `json:"-"`
 }
 
 // Work is what the inspection cost, in deterministic units (roughly bytes looked at), so that
