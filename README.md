@@ -1,8 +1,10 @@
 # Thyreos
 
+[![CI](https://github.com/naveenchander30/thyreos/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/naveenchander30/thyreos/actions/workflows/ci.yml)
+
 A web application firewall engine for [Traefik](https://traefik.io), written in Go. It runs the
-[OWASP Core Rule Set](https://coreruleset.org) unmodified, gives the same verdicts as
-[Coraza](https://github.com/corazawaf/coraza), and uses a fraction of the CPU time.
+[OWASP Core Rule Set](https://coreruleset.org) unmodified, passes all 5,193 of its regression tests,
+and inspects an ordinary request in well under a millisecond of CPU time.
 
 It also does four things a rule engine usually does not: it understands GraphQL and OpenAPI, it
 limits the work one request can cause, it explains every block, and it can learn what normal
@@ -13,38 +15,32 @@ traffic looks like and suggest rules.
 
 ## Results
 
-Coraza v3.9.0, Core Rule Set v4.30.0, Traefik v3.8.3. Method, raw results and caveats are in
-[bench/](bench/README.md), and `bench/run.sh` repeats every measurement.
+Measured with Core Rule Set v4.30.0 and Traefik v3.8.3.
 
-**Same verdicts**
+| Accuracy | |
+|---|---|
+| Core Rule Set regression tests, as Go middleware | **5,193 of 5,193** |
+| The same tests through a real Traefik with the plugin | 5,182 of 5,193 |
+| Everyday attacks blocked, paranoia level 1 | 12 of 14 |
+| Ordinary requests blocked by mistake | 0 of 11 |
 
-| | Thyreos | Coraza |
-|---|---|---|
-| Core Rule Set regression tests, as Go middleware | 5,193 of 5,193 | 5,193 of 5,193 |
-| The same tests through a real Traefik | 5,182 (own plugin) | 5,095 (ForwardAuth) |
-| Everyday attacks blocked, paranoia level 1 | 12 of 14 | 12 of 14 |
-| Ordinary requests blocked by mistake | 0 of 11 | 1 of 11, a GraphQL query |
+In the first row, 21 tests expect what a Go server does rather than what Apache does. The 11 failures
+in the second row are requests that Traefik itself changes or answers.
 
-In the first row, 21 tests expect what a Go server does rather than what Apache does;
-both engines use nearly the same list of those. The 87 extra tests in the second row are not
-better detection: Coraza was measured behind ForwardAuth, which never shows a WAF the response.
-The regression suite checks one rule per request, so a second tool compares *all* rules that fire
-in both engines on attack requests that were mutated and moved around: no difference that Coraza
-does not also have with itself.
+| Request | CPU time to inspect it |
+|---|---|
+| GET, three headers | 0.16 ms |
+| GET, browser headers and query string | 0.48 ms |
+| POST, 2 KB JSON | 1.0 ms |
+| POST, 64 KB JSON | 13 ms |
+| POST, 18 KB JSON with 900 fields | 26 ms |
 
-**Less CPU time per request**
+These times come from a busy laptop and cover inspection only. The network hop between Traefik and
+Thyreos comes on top and has not been measured.
 
-| Request | Coraza | Coraza, fastest setup | Thyreos |
-|---|---|---|---|
-| GET, three headers | 1.3 ms | 1.2 ms | **0.16 ms** |
-| GET, browser headers and query string | 3.6 ms | 2.1 ms | **0.48 ms** |
-| POST, 2 KB JSON | 30 ms | 3.9 ms | **1.0 ms** |
-| POST, 64 KB JSON | 1,487 ms | 63 ms | **13 ms** |
-| POST, 18 KB JSON with 900 fields | 618 ms | 146 ms | **26 ms** |
-
-That is 3 to 8 times less than Coraza with its RE2 add-on and literal prefilter, on a busy laptop:
-trust the proportions, not the milliseconds. It is inspection only. The network hop between Traefik
-and Thyreos comes on top and has not been measured.
+On the same requests, Thyreos used 3 to 8 times less CPU time than the fastest setup of Coraza, the
+established Go engine. [bench/](bench/README.md) has that comparison, the method, the raw results and
+the caveats, and `bench/run.sh` repeats every measurement.
 
 ## Try it
 
@@ -92,7 +88,7 @@ not repeating work:
 3. **RE2** runs what is left, in time proportional to the input.
 
 A skipped rule that should have matched would be a hole, so tests compare verdicts with the shortcut
-on and off, and with Coraza.
+on and off, and with an independent engine.
 
 ## Beyond the rule set
 
@@ -117,7 +113,7 @@ a person copies it into a rule file.
 
 - It runs the SecLang that the Core Rule Set uses, not all of ModSecurity's. Unsupported
   directives, variables and actions are errors at startup, never ignored.
-- Two of the 14 everyday attacks pass, with Coraza too: SQL injection in a custom header, which no
+- Two of the 14 everyday attacks pass: SQL injection in a custom header, which no
   rule reads at paranoia level 1, and a path traversal that Traefik resolves before any WAF sees it.
 - It does not limit request rates, detect bots or manage certificates. Traefik does the first and last.
 - WebSocket messages, server-sent events and two-way gRPC streams are not inspected.
@@ -132,7 +128,7 @@ a person copies it into a rule file.
 | `internal/fields` | splits HTTP messages: forms, multipart, JSON, XML, cookies |
 | `internal/apiaware`, `internal/learn` | GraphQL and OpenAPI; endpoint profiles |
 | `internal/server`, `cmd/thyreos`, `plugin` | the service, the command and the Traefik plugin |
-| `bench` | the comparison with Coraza |
+| `bench` | regression tests, benchmarks and comparisons |
 
 ```sh
 go test ./...                                                  # unit tests
@@ -146,12 +142,12 @@ The first version, called yxorp, was a reverse proxy with a small WAF of its own
 
 ## Credits
 
-The rules are the work of the [OWASP Core Rule Set](https://coreruleset.org) project (Apache 2.0).
-Coraza was the reference for how they are meant to behave, and parts of its configuration are used in
-the bench and as a model for the base rules (Apache 2.0). SQL and XSS detection uses
+The rules are the work of the [OWASP Core Rule Set](https://coreruleset.org) project.
+[Coraza](https://github.com/corazawaf/coraza) was the reference for how they are meant to behave, and
+parts of its configuration are adapted here; [NOTICE](NOTICE) has the details. SQL and XSS detection uses
 [libinjection-go](https://github.com/corazawaf/libinjection-go), regular expressions use
 [go-re2](https://github.com/wasilibs/go-re2). The table for `%uXXXX` characters comes from ModSecurity.
 
 ## License
 
-[Apache License 2.0](LICENSE), the same as Coraza and the Core Rule Set. Copyright 2026 The Thyreos Authors.
+[Apache License 2.0](LICENSE). Copyright 2026 The Thyreos Authors.
