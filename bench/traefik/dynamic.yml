@@ -1,0 +1,25 @@
+http:
+  routers:
+    guarded:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [guarded]
+      middlewares: [waf]
+      service: app
+    unguarded:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [unguarded]
+      service: app
+  middlewares:
+    waf:
+      forwardAuth:
+        address: "http://127.0.0.1:19500/check"
+        forwardBody: true            # send the request body to the decision service
+        maxBodySize: 1048576         # larger bodies are refused with 401
+        preserveRequestMethod: true  # call /check with the client's method
+        trustForwardHeader: false
+        maxResponseBodySize: 65536
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:19001"
