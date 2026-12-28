@@ -17,7 +17,7 @@ Versions measured: Coraza v3.9.0, Core Rule Set v4.30.0, Traefik v3.8.3.
 
 ## Running it
 
-You need Go 1.26 or newer, a Traefik v3 binary, `curl` and `python3`. Traefik is a single
+You need Go 1.26.12 or newer, a Traefik v3 binary, `curl` and `python3`. Traefik is a single
 binary from its [releases page](https://github.com/traefik/traefik/releases); put it on
 `PATH` or point `TRAEFIK_BIN` at it.
 

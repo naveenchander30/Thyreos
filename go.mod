@@ -1,6 +1,6 @@
 module github.com/naveenchander30/thyreos
 
-go 1.26.0
+go 1.26.12
 
 require (
 	github.com/corazawaf/coraza-coreruleset/crs/tests/v4 v4.30.0
