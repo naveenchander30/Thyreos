@@ -12,6 +12,8 @@ type Request struct {
 	RemoteAddr string   // client IP, no port
 	Headers    []Header // includes Host if the client sent one
 	Body       []byte
+	// BodyTruncated says that Body is only the start of what the client sent.
+	BodyTruncated bool
 }
 
 // Response is the application's answer.
