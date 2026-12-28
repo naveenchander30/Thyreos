@@ -8,6 +8,7 @@ import (
 	"net"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"go.yaml.in/yaml/v3"
@@ -41,6 +42,8 @@ type Config struct {
 	OpenAPI      OpenAPI      `yaml:"openapi"`
 	Learn        Learn        `yaml:"learn"`
 	Log          Log          `yaml:"log"`
+
+	learned *learning // outlives reloads; nil when learning is off
 }
 
 // Rules lists rule files (SecLang) that are loaded around the Core Rule Set.
@@ -69,6 +72,7 @@ const (
 // GraphQL configures the inspection of GraphQL requests. A limit of 0 means no limit.
 type GraphQL struct {
 	Mode               FindingAction `yaml:"mode"`
+	Paths              []string      `yaml:"paths"`
 	MaxDepth           int           `yaml:"max_depth"`
 	MaxAliases         int           `yaml:"max_aliases"`
 	MaxFields          int           `yaml:"max_fields"`
@@ -98,10 +102,10 @@ func defaultConfig() Config {
 	return Config{
 		Listen: "127.0.0.1:9500", AdminListen: "127.0.0.1:9501",
 		Mode: engine.Block, ParanoiaLevel: 1, InboundThreshold: 5, OutboundThreshold: 4,
-		WorkLimitAction: server.PolicyBlock,
-		MaxBody:         1 << 20, BodyLimitAction: server.PolicyBlock, OnError: server.PolicyBlock,
+		WorkLimit: engine.DefaultWorkLimit, WorkLimitAction: server.PolicyBlock,
+		MaxBody: 1 << 20, BodyLimitAction: server.PolicyBlock, OnError: server.PolicyBlock,
 		Transactions: Transactions{TTL: time.Minute, Max: 10_000, MaxBytes: 256 << 20},
-		GraphQL:      GraphQL{Mode: FindingDetect, MaxDepth: 15, MaxAliases: 30, MaxFields: 500, AllowIntrospection: true},
+		GraphQL:      GraphQL{Mode: FindingDetect, Paths: []string{"/graphql", "/api/graphql", "/query"}, MaxDepth: 15, MaxAliases: 30, MaxFields: 500, AllowIntrospection: true},
 		OpenAPI:      OpenAPI{Action: FindingDetect},
 		Log:          Log{Decisions: server.LogBlocked},
 	}
@@ -192,6 +196,9 @@ func (c *Config) validate() error {
 	bad(c.Transactions.MaxBytes > 0, "transactions.max_bytes: must be positive")
 	oneOf("graphql.mode", string(c.GraphQL.Mode), "off", "detect", "score")
 	bad(c.GraphQL.MaxDepth >= 0 && c.GraphQL.MaxAliases >= 0 && c.GraphQL.MaxFields >= 0, "graphql: limits must not be negative")
+	for _, p := range c.GraphQL.Paths {
+		bad(strings.HasPrefix(p, "/"), "graphql.paths: %q does not begin with /", p)
+	}
 	oneOf("openapi.action", string(c.OpenAPI.Action), "off", "detect", "score")
 	bad(!c.Learn.Enabled || c.Learn.File != "", "learn.file: required when learning is enabled")
 	oneOf("log.decisions", string(c.Log.Decisions), "all", "blocked", "matched", "none")
@@ -216,5 +223,6 @@ func (c Config) fixed() any {
 		body, err     server.Policy
 		tx            Transactions
 		log           Log
-	}{c.Listen, c.AdminListen, c.MaxBody, c.BodyLimitAction, c.OnError, c.Transactions, c.Log}
+		learn         Learn
+	}{c.Listen, c.AdminListen, c.MaxBody, c.BodyLimitAction, c.OnError, c.Transactions, c.Log, c.Learn}
 }

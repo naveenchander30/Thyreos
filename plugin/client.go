@@ -32,6 +32,7 @@ type requestHead struct {
 	RemoteAddr     string     `json:"remote_addr"`
 	Headers        [][]string `json:"headers"`
 	ExpectResponse bool       `json:"expect_response"`
+	BodyTruncated  bool       `json:"body_truncated,omitempty"`
 }
 
 // setURI keeps bytes that JSON cannot carry: the engine must see what the application sees.
@@ -184,7 +185,8 @@ func (c *client) post(ctx context.Context, path string, head, body []byte) (*htt
 // requestHeaders lists the headers with the two that net/http keeps elsewhere.
 func requestHeaders(req *http.Request) [][]string {
 	out := make([][]string, 0, len(req.Header)+2)
-	if req.Host != "" {
+	// net/http lets a request without Host in only as HTTP/1.0, so on HTTP/1.1 it was sent empty.
+	if req.Host != "" || (req.ProtoMajor == 1 && req.ProtoMinor >= 1) {
 		out = append(out, wireHeader("Host", req.Host))
 	}
 	out = appendHeaders(out, req.Header)

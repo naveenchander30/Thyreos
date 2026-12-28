@@ -6,7 +6,9 @@
 //
 // -mode inline: the engine runs as Go middleware directly in front of the reflector backend,
 // with no Traefik. That is how Coraza runs the regression suite in its own CI, so it is the
-// reference the Traefik numbers are compared with. Coraza only.
+// reference the Traefik numbers are compared with.
+//
+// -mode service (yxorp only): yxorp's own inspection service, for its Traefik plugin.
 package main
 
 import (
@@ -24,13 +26,17 @@ import (
 
 	"github.com/naveenchander30/yxorp/bench/engine"
 	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
+	"github.com/naveenchander30/yxorp/bench/engine/yxorpengine"
 	"github.com/naveenchander30/yxorp/bench/internal/reflector"
+	waf "github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/yxorp/internal/server"
 )
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:19500", "listen address")
-	mode := flag.String("mode", "forwardauth", "forwardauth | inline")
+	mode := flag.String("mode", "forwardauth", "forwardauth | inline | service")
 	profile := flag.String("profile", "default", "default (blocking, paranoia level 1) | crs-test (the regression-test setup)")
+	name := flag.String("engine", "coraza", "coraza | yxorp")
 	re2 := flag.Bool("re2", false, "Coraza with its RE2 add-on and literal prefilter")
 	wafLog := flag.String("waf-log", "", "file for ModSecurity-style rule match lines (the regression runner reads it)")
 	decisions := flag.String("decisions", "blocked", "which decisions to print as JSON lines on stdout: all | blocked | none")
@@ -45,9 +51,23 @@ func main() {
 		defer f.Close()
 		errLog = f
 	}
-	eng, err := corazaengine.New(corazaengine.Options{Profile: corazaengine.Profile(*profile), RE2: *re2, ErrorLog: errLog})
-	if err != nil {
-		log.Fatal(err)
+	var eng engine.Engine
+	var inline func(http.Handler) http.Handler
+	switch *name {
+	case "coraza":
+		e, err := corazaengine.New(corazaengine.Options{Profile: corazaengine.Profile(*profile), RE2: *re2, ErrorLog: errLog})
+		if err != nil {
+			log.Fatal(err)
+		}
+		eng, inline = e, func(h http.Handler) http.Handler { return txhttp.WrapHandler(e.WAF(), h) }
+	case "yxorp":
+		e, err := yxorpengine.New(yxorpengine.Options{Profile: corazaengine.Profile(*profile), ErrorLog: errLog})
+		if err != nil {
+			log.Fatal(err)
+		}
+		eng, inline = e, e.Wrap
+	default:
+		log.Fatalf("unknown engine %q", *name)
 	}
 
 	var handler http.Handler
@@ -57,8 +77,18 @@ func main() {
 		mux.Handle("/check", forwardAuth(eng, *decisions))
 		mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { fmt.Fprintln(w, eng.Name()) })
 		handler = mux
+	case "service":
+		insp, ok := eng.(waf.Inspector)
+		if !ok {
+			log.Fatal("-mode service needs -engine yxorp")
+		}
+		s, err := server.New(insp, server.Options{LogMode: server.LogNone})
+		if err != nil {
+			log.Fatal(err)
+		}
+		handler = s.Handler()
 	case "inline":
-		handler = txhttp.WrapHandler(eng.WAF(), reflector.Handler())
+		handler = inline(reflector.Handler())
 	default:
 		log.Fatalf("unknown mode %q", *mode)
 	}

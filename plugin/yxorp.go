@@ -123,7 +123,7 @@ func New(_ context.Context, next http.Handler, config *Config, name string) (htt
 
 // ServeHTTP implements http.Handler.
 func (m *middleware) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
-	body, status := m.readBody(req)
+	body, truncated, status := m.readBody(req)
 	if status != 0 {
 		id := newID()
 		m.log("request %s refused with %d before inspection: %s %s", id, status, req.Method, req.URL.Path)
@@ -136,6 +136,7 @@ func (m *middleware) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 		Proto:          req.Proto,
 		Headers:        requestHeaders(req),
 		ExpectResponse: m.responses,
+		BodyTruncated:  truncated,
 	}
 	head.setURI(requestURI(req))
 	if host, _, err := net.SplitHostPort(req.RemoteAddr); err == nil {
@@ -170,29 +171,29 @@ func (m *middleware) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
 
 // readBody takes the part of the body to inspect and puts the body back together for the
 // application. A status other than 0 refuses the request.
-func (m *middleware) readBody(req *http.Request) (body []byte, status int) {
+func (m *middleware) readBody(req *http.Request) (body []byte, truncated bool, status int) {
 	// After CONNECT (also WebSocket over HTTP/2) the body is a tunnel without an end.
 	if req.Body == nil || req.Body == http.NoBody || req.ContentLength == 0 || req.Method == http.MethodConnect {
-		return nil, 0
+		return nil, false, 0
 	}
 	if req.ContentLength > m.maxRequest && !m.partial {
-		return nil, http.StatusRequestEntityTooLarge
+		return nil, false, http.StatusRequestEntityTooLarge
 	}
 	original := req.Body
 	body, err := io.ReadAll(io.LimitReader(original, m.maxRequest+1))
 	if err != nil {
-		return nil, http.StatusBadRequest
+		return nil, false, http.StatusBadRequest
 	}
 	// Content-Length stays as it is, and trailers have been filled in if the end was reached.
 	// The server closes the original body itself.
 	req.Body = io.NopCloser(io.MultiReader(bytes.NewReader(body), original))
 	if int64(len(body)) > m.maxRequest {
 		if !m.partial {
-			return nil, http.StatusRequestEntityTooLarge
+			return nil, false, http.StatusRequestEntityTooLarge
 		}
-		body = body[:m.maxRequest]
+		return body[:m.maxRequest], true, 0
 	}
-	return body, 0
+	return body, false, 0
 }
 
 func requestURI(req *http.Request) string {

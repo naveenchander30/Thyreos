@@ -29,9 +29,9 @@ const (
 	CRSTest Profile = "crs-test"
 )
 
-// crsTestSetup is the configuration Coraza's own regression run uses
+// CRSTestSetup is the configuration Coraza's own regression run uses
 // (corazawaf/coraza testing/coreruleset, Apache-2.0).
-const crsTestSetup = `
+const CRSTestSetup = `
 SecResponseBodyMimeType text/plain
 
 SecAction "id:900005,\
@@ -92,7 +92,7 @@ func New(o Options) (*Engine, error) {
 	case Default, "":
 		cfg = cfg.WithDirectives("SecRuleEngine On")
 	case CRSTest:
-		cfg = cfg.WithDirectives(crsTestSetup)
+		cfg = cfg.WithDirectives(CRSTestSetup)
 	default:
 		return nil, fmt.Errorf("unknown profile %q", o.Profile)
 	}

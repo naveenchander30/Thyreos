@@ -12,7 +12,7 @@ rules:                       # extra SecLang files, relative to this file
   after_crs: []
 disabled_rules: []           # rule ids
 
-work_limit: 0                # inspection work per request, 0: unlimited
+work_limit: 50000000         # inspection work per request (about 0.2 to 0.6 s of CPU), 0: unlimited
 work_limit_action: block     # block | allow
 max_body: 1048576            # bytes of a request body
 body_limit_action: block     # block (413) | partial (inspect the first max_body bytes)
@@ -25,6 +25,7 @@ transactions:                # requests that wait for their response
 
 graphql:
   mode: detect               # off | detect | score
+  paths: [/graphql, /api/graphql, /query]
   max_depth: 15              # 0: no limit
   max_aliases: 30
   max_fields: 500
