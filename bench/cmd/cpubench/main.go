@@ -32,8 +32,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/yxorp/bench/engine"
-	"github.com/yxorp/bench/engine/corazaengine"
+	"github.com/naveenchander30/yxorp/bench/engine"
+	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
 )
 
 // builders lists the engines that can be measured. A new engine is added here.

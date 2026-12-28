@@ -1,73 +1,19 @@
-# Binaries for programs and plugins
-*.exe
-*.exe~
-*.dll
-*.so
-*.dylib
-yxorp
-waf
-
-# Test binary, built with `go test -c`
+# build output and local runs
+/bin/
+/dist/
+.run/
 *.test
-
-# Output of the go coverage tool
+*.prof
 *.out
-coverage.html
-coverage.txt
+*.log
 
-# Go workspace file
-go.work
+# local configuration and secrets
+.env
+*.key
+*.pem
 
-# Dependency directories
-vendor/
-
-# IDE files
+# editors
 .idea/
 .vscode/
 *.swp
-*.swo
-*~
 .DS_Store
-
-# Logs
-*.log
-logs/
-
-# Certificates and keys (don't commit private keys!)
-*.key
-*.pem
-*.crt
-certs/
-*.p12
-
-# Environment and secrets
-.env
-.env.local
-*.secret
-
-# Temporary files
-tmp/
-temp/
-*.tmp
-
-# OS files
-Thumbs.db
-.DS_Store
-
-# Build artifacts
-dist/
-build/
-bin/
-
-# Screenshots (users will add their own)
-screenshots/*.png
-screenshots/*.jpg
-screenshots/*.gif
-!screenshots/README.md
-
-# Test backends
-test/backend
-
-# Debug files
-debug
-debug.log

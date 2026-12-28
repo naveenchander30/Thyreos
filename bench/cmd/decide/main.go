@@ -22,9 +22,9 @@ import (
 
 	txhttp "github.com/corazawaf/coraza/v3/http"
 
-	"github.com/yxorp/bench/engine"
-	"github.com/yxorp/bench/engine/corazaengine"
-	"github.com/yxorp/bench/internal/reflector"
+	"github.com/naveenchander30/yxorp/bench/engine"
+	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
+	"github.com/naveenchander30/yxorp/bench/internal/reflector"
 )
 
 func main() {
