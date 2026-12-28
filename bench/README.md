@@ -58,6 +58,7 @@ client ──> Traefik :18090 ──ForwardAuth──> decide :19500   (the WAF 
 | `cmd/cpubench` | CPU time per request, with no network |
 | `cmd/diff` | Sends mutated requests to both engines and lists rules that disagree |
 | `probes.sh` | The 25 hand-written requests |
+| `check.py` | Fails if a regression run is worse than a stored one; GitHub runs it on every change |
 | `traefik/`, `traefik-plugin/` | Traefik configuration with ForwardAuth and with the plugin |
 | `ftw/`, `third_party/coraza/` | Which regression tests an engine is expected to answer differently, and why |
 
