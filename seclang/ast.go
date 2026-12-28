@@ -113,10 +113,3 @@ type Directive struct {
 	Name string // canonical spelling
 	Args []string
 }
-
-// Parse is implemented in this package:
-//
-//	Parse(fsys fs.FS, name string, text string) (*File, error)
-//
-// name is used in positions. Include directives (globs allowed) are read from fsys.
-// Errors carry the position. An unknown directive or action is an error, never ignored.
