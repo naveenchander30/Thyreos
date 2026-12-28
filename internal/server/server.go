@@ -14,6 +14,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"runtime"
 	"runtime/debug"
 	"sync/atomic"
 	"time"
@@ -100,6 +101,7 @@ type Server struct {
 	metrics  metrics
 	store    *store
 	log      *decisionLog
+	gate     *gate
 	mux      *http.ServeMux
 	admin    *http.ServeMux
 	stopping atomic.Bool
@@ -116,7 +118,7 @@ func New(insp engine.Inspector, opts Options) (*Server, error) {
 	if err := opts.validate(); err != nil {
 		return nil, fmt.Errorf("server: %w", err)
 	}
-	s := &Server{opts: opts, mux: http.NewServeMux(), admin: http.NewServeMux(), started: time.Now()}
+	s := &Server{opts: opts, gate: newGate(runtime.GOMAXPROCS(0)), mux: http.NewServeMux(), admin: http.NewServeMux(), started: time.Now()}
 	s.engine.Store(&insp)
 	s.loaded.Store(time.Now().Unix())
 	s.store = newStore(opts.TransactionTTL, opts.MaxTransactions, opts.MaxTransactionBytes, &s.metrics, s.closeTx)
@@ -246,11 +248,41 @@ func (s *Server) inspect(phase, id string, info requestInfo, respStatus int, cal
 	return d
 }
 
-// begin inspects a request. The transaction is nil after a panic. The caller owns it.
-func (s *Server) begin(id string, req *engine.Request, info requestInfo, over bool) (tx engine.Transaction, d engine.Decision) {
+// tooBusy is the decision on a message that found no place in time.
+func (s *Server) tooBusy() engine.Decision {
+	s.metrics.busy.Add(1)
+	d := engine.Decision{Action: engine.ActionAllow, Reason: "not inspected: too many messages at once"}
+	if s.opts.OnError == PolicyBlock {
+		d.Action, d.Status = engine.ActionBlock, http.StatusServiceUnavailable
+	}
+	return d
+}
+
+// sizeOf is the number of bytes a request makes the engine look at.
+func sizeOf(req *engine.Request) int64 {
+	size := int64(len(req.Body) + len(req.URI))
+	for _, h := range req.Headers {
+		size += int64(len(h.Name) + len(h.Value))
+	}
+	return size
+}
+
+// begin inspects a request. The transaction is nil after a panic, or if there was
+// no room to inspect the request. The caller owns it.
+func (s *Server) begin(ctx context.Context, id string, req *engine.Request, info requestInfo, over bool) (tx engine.Transaction, d engine.Decision) {
+	refused, tooLong := s.overLimit(over)
+	var release func()
+	if !tooLong {
+		if release = s.gate.enter(ctx, sizeOf(req), false); release != nil {
+			defer release()
+		}
+	}
 	d = s.inspect(phaseRequest, id, info, 0, func() engine.Decision {
-		if refused, ok := s.overLimit(over); ok {
+		if tooLong {
 			return refused
+		}
+		if release == nil {
+			return s.tooBusy()
 		}
 		var d engine.Decision
 		tx, d = (*s.engine.Load()).Begin(req)

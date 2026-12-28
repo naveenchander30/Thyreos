@@ -174,6 +174,57 @@ func TestRequestHead(t *testing.T) {
 	}
 }
 
+func TestUpgrades(t *testing.T) {
+	s := newService(t)
+	var got http.Header
+	f := front(t, s.URL, func(_ http.ResponseWriter, r *http.Request) { got = r.Header.Clone() }, nil)
+	for upgrade, keep := range map[string]bool{"websocket": true, "WebSocket": true, "h2c": false, "H2C": false, "x": false, "websocket, h2c": false, "": false} {
+		r, _ := http.NewRequest("GET", f.URL, nil)
+		r.Header.Set("Connection", "Upgrade, HTTP2-Settings")
+		r.Header["Upgrade"] = []string{upgrade}
+		r.Header.Set("Http2-Settings", "AAMAAABk")
+		if resp, _ := raw(t, r); resp.StatusCode != 200 {
+			t.Errorf("%q: status %d", upgrade, resp.StatusCode)
+		}
+		if _, kept := got["Upgrade"]; kept != keep {
+			t.Errorf("%q: kept %t, want %t", upgrade, kept, keep)
+		}
+	}
+	h := http.Header{"Upgrade": {"websocket", "h2c"}}
+	if limitUpgrades(h); len(h) != 0 {
+		t.Errorf("two headers: %v", h)
+	}
+}
+
+func TestRequestTrailers(t *testing.T) {
+	s := newService(t)
+	var got http.Header
+	f := front(t, s.URL, func(_ http.ResponseWriter, r *http.Request) {
+		_, _ = io.Copy(io.Discard, r.Body)
+		got = r.Trailer
+	}, nil)
+	r, _ := http.NewRequest("POST", f.URL, io.MultiReader(strings.NewReader("hello"))) // chunked
+	r.Trailer = http.Header{"X-Late": {"value"}}
+	raw(t, r)
+	if got.Get("X-Late") != "value" {
+		t.Errorf("the application got %v", got)
+	}
+	if head := fmt.Sprint(s.seen()[0].head["headers"]); !strings.Contains(head, "[X-Late value]") {
+		t.Errorf("the service got %s", head)
+	}
+}
+
+// A request the service cannot read is refused even if failures of the service are not.
+func TestUnreadableRequestNeverPasses(t *testing.T) {
+	bad := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { http.Error(w, "no", 400) }))
+	defer bad.Close()
+	f := front(t, bad.URL, func(http.ResponseWriter, *http.Request) { t.Error("reached the application") },
+		func(c *Config) { c.FailureMode = "open" })
+	if resp, _ := get(t, f.URL); resp.StatusCode != 400 {
+		t.Errorf("status %d", resp.StatusCode)
+	}
+}
+
 func TestServiceFailure(t *testing.T) {
 	slow := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
 		io.Copy(io.Discard, r.Body)
