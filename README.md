@@ -151,3 +151,7 @@ Coraza was the reference for how they are meant to behave, and parts of its conf
 the bench and as a model for the base rules (Apache 2.0). SQL and XSS detection uses
 [libinjection-go](https://github.com/corazawaf/libinjection-go), regular expressions use
 [go-re2](https://github.com/wasilibs/go-re2). The table for `%uXXXX` characters comes from ModSecurity.
+
+## License
+
+[Apache License 2.0](LICENSE), the same as Coraza and the Core Rule Set. Copyright 2026 The Thyreos Authors.

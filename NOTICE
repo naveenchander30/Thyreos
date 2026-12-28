@@ -1,0 +1,14 @@
+Thyreos
+Copyright 2026 The Thyreos Authors
+
+Licensed under the Apache License, Version 2.0. See the LICENSE file.
+
+This repository includes or adapts material from these projects, all under
+the Apache License, Version 2.0:
+
+- OWASP Coraza (https://github.com/corazawaf/coraza), Copyright 2021 Juan
+  Pablo Tosso: configuration and test
+  overrides in bench/, and the model for the base rules in engine/base.conf.
+- OWASP Core Rule Set (https://github.com/coreruleset/coreruleset): test data.
+- ModSecurity (https://github.com/owasp-modsecurity/ModSecurity): the table
+  for %uXXXX characters.
