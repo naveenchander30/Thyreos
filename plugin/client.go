@@ -146,6 +146,11 @@ func (c *client) call(ctx context.Context, path string, head, body []byte) (*ver
 	if err != nil {
 		return nil, err
 	}
+	if resp.StatusCode == http.StatusBadRequest && path == "/v1/request" {
+		// The service works, but cannot read this request. That must not count as a failure of
+		// the service: with failureMode open a client could then choose not to be inspected.
+		return &verdict{Decision: decision{Action: "block", Status: http.StatusBadRequest}, RequestID: newID()}, nil
+	}
 	if resp.StatusCode != http.StatusOK {
 		if len(answer) > 200 {
 			answer = answer[:200]
@@ -190,6 +195,7 @@ func requestHeaders(req *http.Request) [][]string {
 		out = append(out, wireHeader("Host", req.Host))
 	}
 	out = appendHeaders(out, req.Header)
+	out = appendHeaders(out, req.Trailer) // sent after the body, which has been read by now
 	if len(req.TransferEncoding) > 0 {
 		out = append(out, wireHeader("Transfer-Encoding", strings.Join(req.TransferEncoding, ", ")))
 	}

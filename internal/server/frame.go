@@ -15,7 +15,8 @@ import (
 // ContentType is the media type of a framed message.
 const ContentType = "application/x-thyreos-1"
 
-const maxHead = 1 << 20
+// maxHead has room for the 1 MiB of headers that Traefik accepts: JSON writes some characters as six.
+const maxHead = 8 << 20
 
 // drainLimit bounds how much of an oversized message is read and dropped, so that the sender
 // gets to read the answer instead of failing on a closed connection.

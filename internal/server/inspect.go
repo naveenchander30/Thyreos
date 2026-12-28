@@ -57,15 +57,11 @@ func (s *Server) handleRequest(w http.ResponseWriter, r *http.Request) {
 		BodyTruncated: over || head.BodyTruncated,
 	}
 	id, info := newID(), infoOf(req)
-	tx, d := s.begin(id, req, info, over)
+	tx, d := s.begin(r.Context(), id, req, info, over)
 	v := verdict{Decision: d, RequestID: id}
 	if tx != nil {
 		if d.Action == engine.ActionAllow && head.ExpectResponse && r.Context().Err() == nil {
-			size := int64(len(body) + len(req.URI))
-			for _, h := range req.Headers {
-				size += int64(len(h.Name) + len(h.Value))
-			}
-			if s.store.add(&transaction{id: id, tx: tx, size: size, info: info}) {
+			if s.store.add(&transaction{id: id, tx: tx, size: sizeOf(req), info: info}) {
 				v.Transaction = id
 			}
 		} else {
@@ -100,7 +96,14 @@ func (s *Server) handleResponse(w http.ResponseWriter, r *http.Request) {
 		s.metrics.bodyOver.Add(1)
 	}
 	resp := &engine.Response{Status: head.Status, Proto: head.Proto, Headers: toHeaders(head.Headers), Body: body}
+	release := s.gate.enter(r.Context(), int64(len(body)), true)
+	if release != nil {
+		defer release()
+	}
 	d := s.inspect(phaseResponse, t.id, t.info, head.Status, func() engine.Decision {
+		if release == nil {
+			return s.tooBusy()
+		}
 		return t.tx.InspectResponse(resp)
 	})
 	s.answer(w, verdict{Decision: d, RequestID: t.id})

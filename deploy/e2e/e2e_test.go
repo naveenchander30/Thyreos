@@ -270,7 +270,11 @@ func (s *stack) app() http.Handler {
 			}
 		}
 	})
-	mux.HandleFunc("/upgrade", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("/upgrade", func(w http.ResponseWriter, r *http.Request) {
+		if r.Header.Get("Upgrade") == "" {
+			http.Error(w, "nothing to upgrade to", http.StatusUpgradeRequired)
+			return
+		}
 		conn, brw, err := w.(http.Hijacker).Hijack()
 		if err != nil {
 			return
@@ -461,6 +465,19 @@ func (s *stack) upgrade(t *testing.T) {
 	// An upgrade request with an ordinary answer must not escape inspection.
 	resp, body := s.do(t, "GET", "full.test", s.web+"/say?type=text/html&text=leak", nil, "Connection", "Upgrade", "Upgrade", "websocket")
 	blockedWith(t, "leak after an upgrade request", 403, resp, body)
+
+	// Any other protocol would be a tunnel around the inspection. This application would agree to it;
+	// the plugin has to take the request for it away.
+	other, err := net.Dial("tcp", strings.TrimPrefix(s.web, "http://"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer other.Close()
+	_ = other.SetDeadline(time.Now().Add(20 * time.Second))
+	fmt.Fprint(other, "GET /upgrade HTTP/1.1\r\nHost: full.test\r\nConnection: Upgrade\r\nUpgrade: x-tunnel\r\n\r\n")
+	if resp, err := http.ReadResponse(bufio.NewReader(other), nil); err == nil && resp.StatusCode == 101 {
+		t.Error("a tunnel with an unknown protocol was opened")
+	}
 }
 
 func (s *stack) trailers(t *testing.T) {

@@ -123,6 +123,7 @@ func New(_ context.Context, next http.Handler, config *Config, name string) (htt
 
 // ServeHTTP implements http.Handler.
 func (m *middleware) ServeHTTP(rw http.ResponseWriter, req *http.Request) {
+	limitUpgrades(req.Header)
 	body, truncated, status := m.readBody(req)
 	if status != 0 {
 		id := newID()
@@ -194,6 +195,18 @@ func (m *middleware) readBody(req *http.Request) (body []byte, truncated bool, s
 		return body[:m.maxRequest], true, 0
 	}
 	return body, false, 0
+}
+
+// limitUpgrades leaves WebSocket as the only protocol a client can switch to. Any other one, for
+// example HTTP/2 without encryption, would be a tunnel to the application that nobody inspects.
+// Without the header the application answers in the protocol it was asked in, as HTTP allows.
+func limitUpgrades(h http.Header) {
+	values := h.Values("Upgrade")
+	if len(values) == 0 || (len(values) == 1 && strings.EqualFold(strings.TrimSpace(values[0]), "websocket")) {
+		return
+	}
+	h.Del("Upgrade")
+	h.Del("Http2-Settings")
 }
 
 func requestURI(req *http.Request) string {

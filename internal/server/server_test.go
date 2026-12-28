@@ -15,6 +15,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -193,6 +194,69 @@ func TestBodyLimit(t *testing.T) {
 				t.Errorf("status %d, engine saw %d; want %d, %d", v.Decision.Status, seen, tt.status, tt.seen)
 			}
 		})
+	}
+}
+
+// slow is an engine that holds every request until release is closed.
+type slow struct {
+	fakeengine.Engine
+	running atomic.Int64
+	release chan struct{}
+}
+
+func (e *slow) Begin(r *engine.Request) (engine.Transaction, engine.Decision) {
+	if len(r.Body) >= largeMessage {
+		e.running.Add(1)
+		<-e.release
+	}
+	return e.Engine.Begin(r)
+}
+
+func TestLargeMessagesLeaveRoomForSmallOnes(t *testing.T) {
+	e := &slow{release: make(chan struct{})}
+	s, err := New(e, Options{Logger: slog.New(slog.DiscardHandler)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer s.Close()
+	const head = `{"method":"POST","uri":"/"}`
+	places := s.gate.freeLarge
+	var wg sync.WaitGroup
+	codes := make(chan int, places+1)
+	for range places + 1 {
+		wg.Go(func() {
+			codes <- decode(t, post(s, "/v1/request", frame(head, strings.Repeat("a", largeMessage)))).Decision.Status
+		})
+	}
+	eventually(t, "the places are taken", func() bool { return e.running.Load() == int64(places) })
+	if v := decode(t, post(s, "/v1/request", frame(head, "small"))); v.Decision.Action != engine.ActionAllow {
+		t.Errorf("small request: %+v", v.Decision)
+	}
+	if code := <-codes; code != 503 { // the one too many, after maxWait
+		t.Errorf("status %d", code)
+	}
+	if n := e.running.Load(); n != int64(places) {
+		t.Errorf("%d large requests at once, %d places", n, places)
+	}
+	close(e.release)
+	wg.Wait()
+	if v := decode(t, post(s, "/v1/request", frame(head, strings.Repeat("a", largeMessage)))); v.Decision.Action != engine.ActionAllow {
+		t.Errorf("after the rush: %+v", v.Decision)
+	}
+	if s.metrics.busy.Load() != 1 {
+		t.Errorf("busy = %d", s.metrics.busy.Load())
+	}
+}
+
+func TestLargeHeadersAreRead(t *testing.T) {
+	s, e := newTest(t, Options{})
+	value := strings.Repeat("<", 1<<20) // six times as long in JSON
+	b, _ := json.Marshal(map[string]any{"method": "GET", "uri": "/", "headers": [][]string{{"X-A", value}}})
+	if v := decode(t, post(s, "/v1/request", frame(string(b), ""))); v.Decision.Action != engine.ActionAllow {
+		t.Errorf("%+v", v.Decision)
+	}
+	if e.Last.Load().Headers[0].Value != value {
+		t.Error("the header changed")
 	}
 }
 

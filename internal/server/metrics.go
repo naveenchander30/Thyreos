@@ -64,8 +64,8 @@ type metrics struct {
 	request, response phaseMetrics
 	blocks, matches   ruleCounter
 
-	panics, evicted, expired, unknownTx, badFrames atomic.Int64
-	bodyOver, logDropped, reloads, reloadFailures  atomic.Int64
+	busy, panics, evicted, expired, unknownTx, badFrames atomic.Int64
+	bodyOver, logDropped, reloads, reloadFailures        atomic.Int64
 }
 
 func (m *metrics) decision(phase string, d *engine.Decision, took time.Duration) {
@@ -158,6 +158,7 @@ func (m *metrics) write(w io.Writer, open int) {
 		{"thyreos_transactions_unknown_total", "Responses for an unknown, used or expired transaction.", &m.unknownTx},
 		{"thyreos_body_limit_exceeded_total", "Bodies larger than max_body.", &m.bodyOver},
 		{"thyreos_bad_messages_total", "Malformed calls to the service.", &m.badFrames},
+		{"thyreos_too_busy_total", "Messages that waited too long for a free processor.", &m.busy},
 		{"thyreos_engine_panics_total", "Panics recovered from the engine.", &m.panics},
 		{"thyreos_log_dropped_total", "Decision log lines dropped because the output was too slow.", &m.logDropped},
 		{"thyreos_reloads_total", "Successful rule reloads.", &m.reloads},
