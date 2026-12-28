@@ -1,0 +1,6 @@
+# The same demo with Traefik's own ForwardAuth middleware instead of the plugin:
+#   docker compose -f docker-compose.yml -f docker-compose.forwardauth.yml up --build
+services:
+  traefik:
+    volumes:
+      - ./traefik/dynamic.forwardauth.yml:/etc/traefik/dynamic.yml:ro,z

@@ -1,0 +1,19 @@
+http:
+  routers:
+    app:
+      rule: "PathPrefix(`/`)"
+      entryPoints: [web]
+      middlewares: [waf]
+      service: app
+  middlewares:
+    waf:
+      plugin:
+        yxorp:
+          serviceURL: "http://yxorp:9500"
+          failureMode: closed        # 503 when the service cannot be reached; or: open
+          inspectResponses: true
+  services:
+    app:
+      loadBalancer:
+        servers:
+          - url: "http://app:80"
