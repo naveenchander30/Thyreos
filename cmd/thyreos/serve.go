@@ -15,8 +15,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/naveenchander30/yxorp/engine"
-	"github.com/naveenchander30/yxorp/internal/server"
+	"github.com/naveenchander30/thyreos/engine"
+	"github.com/naveenchander30/thyreos/internal/server"
 )
 
 const shutdownGrace = 15 * time.Second
@@ -65,7 +65,7 @@ func configFlags(fs *flag.FlagSet) (load func() (Config, error)) {
 }
 
 func runServer(ctx context.Context, hup <-chan os.Signal, args []string, stdout, stderr io.Writer, build func(Config) (engine.Inspector, error)) (err error) {
-	fs := flag.NewFlagSet("yxorp serve", flag.ContinueOnError)
+	fs := flag.NewFlagSet("thyreos serve", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	load := configFlags(fs)
 	fs.String("listen", "", "override listen, the address for Traefik")
@@ -226,7 +226,7 @@ func check(args []string, stdout, stderr io.Writer) error {
 }
 
 func runCheck(args []string, stdout, stderr io.Writer, build func(Config) (engine.Inspector, error)) error {
-	fs := flag.NewFlagSet("yxorp check", flag.ContinueOnError)
+	fs := flag.NewFlagSet("thyreos check", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	load := configFlags(fs)
 	if err := parseFlags(fs, args, 0); err != nil {

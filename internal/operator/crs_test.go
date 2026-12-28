@@ -11,7 +11,7 @@ import (
 	"github.com/corazawaf/coraza-coreruleset/crs/v4"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/naveenchander30/yxorp/internal/transform"
+	"github.com/naveenchander30/thyreos/internal/transform"
 )
 
 type crsRule struct {

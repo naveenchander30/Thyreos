@@ -1,4 +1,4 @@
-package yxorp
+package thyreos
 
 import (
 	"bytes"
@@ -17,7 +17,7 @@ import (
 )
 
 const (
-	contentType = "application/x-yxorp-1"
+	contentType = "application/x-thyreos-1"
 	// maxAnswer bounds a decision with all its matches.
 	maxAnswer = 8 << 20
 	// maxDiscards bounds the calls in flight that only tell the service to forget a transaction.

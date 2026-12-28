@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 func newEngine(t testing.TB, cfg Config) *Engine {

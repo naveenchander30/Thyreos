@@ -8,7 +8,7 @@
 // with no Traefik. That is how Coraza runs the regression suite in its own CI, so it is the
 // reference the Traefik numbers are compared with.
 //
-// -mode service (yxorp only): yxorp's own inspection service, for its Traefik plugin.
+// -mode service (thyreos only): thyreos's own inspection service, for its Traefik plugin.
 package main
 
 import (
@@ -24,19 +24,19 @@ import (
 
 	txhttp "github.com/corazawaf/coraza/v3/http"
 
-	"github.com/naveenchander30/yxorp/bench/engine"
-	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
-	"github.com/naveenchander30/yxorp/bench/engine/yxorpengine"
-	"github.com/naveenchander30/yxorp/bench/internal/reflector"
-	waf "github.com/naveenchander30/yxorp/engine"
-	"github.com/naveenchander30/yxorp/internal/server"
+	"github.com/naveenchander30/thyreos/bench/engine"
+	"github.com/naveenchander30/thyreos/bench/engine/corazaengine"
+	"github.com/naveenchander30/thyreos/bench/engine/thyreosengine"
+	"github.com/naveenchander30/thyreos/bench/internal/reflector"
+	waf "github.com/naveenchander30/thyreos/engine"
+	"github.com/naveenchander30/thyreos/internal/server"
 )
 
 func main() {
 	addr := flag.String("addr", "127.0.0.1:19500", "listen address")
 	mode := flag.String("mode", "forwardauth", "forwardauth | inline | service")
 	profile := flag.String("profile", "default", "default (blocking, paranoia level 1) | crs-test (the regression-test setup)")
-	name := flag.String("engine", "coraza", "coraza | yxorp")
+	name := flag.String("engine", "coraza", "coraza | thyreos")
 	re2 := flag.Bool("re2", false, "Coraza with its RE2 add-on and literal prefilter")
 	wafLog := flag.String("waf-log", "", "file for ModSecurity-style rule match lines (the regression runner reads it)")
 	decisions := flag.String("decisions", "blocked", "which decisions to print as JSON lines on stdout: all | blocked | none")
@@ -60,8 +60,8 @@ func main() {
 			log.Fatal(err)
 		}
 		eng, inline = e, func(h http.Handler) http.Handler { return txhttp.WrapHandler(e.WAF(), h) }
-	case "yxorp":
-		e, err := yxorpengine.New(yxorpengine.Options{Profile: corazaengine.Profile(*profile), ErrorLog: errLog})
+	case "thyreos":
+		e, err := thyreosengine.New(thyreosengine.Options{Profile: corazaengine.Profile(*profile), ErrorLog: errLog})
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -80,7 +80,7 @@ func main() {
 	case "service":
 		insp, ok := eng.(waf.Inspector)
 		if !ok {
-			log.Fatal("-mode service needs -engine yxorp")
+			log.Fatal("-mode service needs -engine thyreos")
 		}
 		s, err := server.New(insp, server.Options{LogMode: server.LogNone})
 		if err != nil {

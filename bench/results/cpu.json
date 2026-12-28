@@ -216,7 +216,7 @@
       ]
     },
     {
-      "engine": "yxorp",
+      "engine": "thyreos",
       "load_ms_cpu": 1793,
       "resident_mb_after_load": 87,
       "resident_mb_peak": 96,

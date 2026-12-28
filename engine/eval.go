@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
-	"github.com/naveenchander30/yxorp/internal/operator"
-	"github.com/naveenchander30/yxorp/seclang"
+	"github.com/naveenchander30/thyreos/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/operator"
+	"github.com/naveenchander30/thyreos/seclang"
 )
 
 // view is the values of one kind after one pipeline, with the union of their candidate

@@ -18,8 +18,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/naveenchander30/yxorp/engine"
-	"github.com/naveenchander30/yxorp/internal/server/fakeengine"
+	"github.com/naveenchander30/thyreos/engine"
+	"github.com/naveenchander30/thyreos/internal/server/fakeengine"
 )
 
 // syncBuffer is a decision log target the test can read while the server runs.
@@ -480,14 +480,14 @@ func TestMetrics(t *testing.T) {
 	w := httptest.NewRecorder()
 	s.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/metrics", nil))
 	for _, line := range []string{
-		`yxorp_inspections_total{phase="request",action="allow"} 1`,
-		`yxorp_inspections_total{phase="request",action="block"} 1`,
-		`yxorp_inspection_duration_seconds_bucket{phase="request",le="+Inf"} 2`,
-		`yxorp_inspection_duration_seconds_count{phase="request"} 2`,
-		`yxorp_work_limit_exceeded_total{phase="request"} 2`,
-		`yxorp_blocks_total{rule_id="949110"} 1`,
-		`yxorp_blocked_matches_total{rule_id="942100"} 1`,
-		`yxorp_open_transactions 1`,
+		`thyreos_inspections_total{phase="request",action="allow"} 1`,
+		`thyreos_inspections_total{phase="request",action="block"} 1`,
+		`thyreos_inspection_duration_seconds_bucket{phase="request",le="+Inf"} 2`,
+		`thyreos_inspection_duration_seconds_count{phase="request"} 2`,
+		`thyreos_work_limit_exceeded_total{phase="request"} 2`,
+		`thyreos_blocks_total{rule_id="949110"} 1`,
+		`thyreos_blocked_matches_total{rule_id="942100"} 1`,
+		`thyreos_open_transactions 1`,
 	} {
 		if !strings.Contains(w.Body.String(), "\n"+line+"\n") {
 			t.Errorf("missing %s", line)

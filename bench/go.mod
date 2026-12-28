@@ -1,4 +1,4 @@
-module github.com/naveenchander30/yxorp/bench
+module github.com/naveenchander30/thyreos/bench
 
 go 1.26.0
 
@@ -42,7 +42,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/mitchellh/copystructure v1.2.0 // indirect
 	github.com/mitchellh/reflectwalk v1.0.2 // indirect
-	github.com/naveenchander30/yxorp v0.0.0
+	github.com/naveenchander30/thyreos v0.0.0
 	github.com/petar-dambovaliev/aho-corasick v0.0.0-20250424160509-463d218d4745 // indirect
 	github.com/shopspring/decimal v1.4.0 // indirect
 	github.com/spf13/cast v1.7.0 // indirect
@@ -69,4 +69,4 @@ require (
 	rsc.io/binaryregexp v0.2.0 // indirect
 )
 
-replace github.com/naveenchander30/yxorp => ../
+replace github.com/naveenchander30/thyreos => ../

@@ -1,5 +1,5 @@
-// Package yxorpengine runs this repository's engine behind the bench's engine interface.
-package yxorpengine
+// Package thyreosengine runs this repository's engine behind the bench's engine interface.
+package thyreosengine
 
 import (
 	"bytes"
@@ -10,10 +10,10 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/naveenchander30/yxorp/bench/engine"
-	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
-	corazafiles "github.com/naveenchander30/yxorp/bench/third_party/coraza"
-	waf "github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/bench/engine"
+	"github.com/naveenchander30/thyreos/bench/engine/corazaengine"
+	corazafiles "github.com/naveenchander30/thyreos/bench/third_party/coraza"
+	waf "github.com/naveenchander30/thyreos/engine"
 )
 
 // Options configures the engine like the Coraza baseline it is compared with.
@@ -22,7 +22,7 @@ type Options struct {
 	ErrorLog io.Writer // ModSecurity-style lines, read by the regression runner
 }
 
-// Engine is the yxorp engine with the Core Rule Set.
+// Engine is the thyreos engine with the Core Rule Set.
 type Engine struct {
 	waf  *waf.Engine
 	log  io.Writer
@@ -44,7 +44,7 @@ func New(o Options) (*Engine, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Engine{waf: e, log: o.ErrorLog, name: "yxorp-" + string(o.Profile)}, nil
+	return &Engine{waf: e, log: o.ErrorLog, name: "thyreos-" + string(o.Profile)}, nil
 }
 
 func (e *Engine) Name() string { return e.name }
@@ -62,7 +62,7 @@ func convert(r *engine.Request) *waf.Request {
 	return out
 }
 
-// Begin lets yxorp's own service use this engine, with the matches logged for the regression
+// Begin lets thyreos's own service use this engine, with the matches logged for the regression
 // runner.
 func (e *Engine) Begin(r *waf.Request) (waf.Transaction, waf.Decision) {
 	tx, d := e.waf.Begin(r)
@@ -95,7 +95,7 @@ func (e *Engine) Inspect(r *engine.Request) engine.Verdict {
 	return v
 }
 
-// finish runs the logging phase. yxorp does not need it, but Coraza always runs it and the
+// finish runs the logging phase. thyreos does not need it, but Coraza always runs it and the
 // CPU benchmark should give both the same work.
 func (e *Engine) finish(tx waf.Transaction) {
 	if f, ok := tx.(waf.Finisher); ok {
@@ -110,7 +110,7 @@ func (e *Engine) write(ms []waf.Match) {
 	}
 	var sb strings.Builder
 	for _, m := range ms {
-		fmt.Fprintf(&sb, "yxorp: [id %q] [msg %q] [field %q] [data %s]\n",
+		fmt.Fprintf(&sb, "thyreos: [id %q] [msg %q] [field %q] [data %s]\n",
 			fmt.Sprint(m.RuleID), m.Message, m.Field, strings.ReplaceAll(m.Data, "\n", `\n`))
 	}
 	e.mu.Lock()

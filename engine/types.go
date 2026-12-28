@@ -1,7 +1,7 @@
 // Package engine evaluates a compiled rule set against HTTP transactions.
 package engine
 
-import "github.com/naveenchander30/yxorp/internal/httpmsg"
+import "github.com/naveenchander30/thyreos/internal/httpmsg"
 
 type (
 	Header   = httpmsg.Header

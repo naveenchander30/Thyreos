@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 // GraphQLOptions says where GraphQL is served and what a request may cost. For every limit

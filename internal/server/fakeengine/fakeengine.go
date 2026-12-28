@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync/atomic"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // Engine implements engine.Inspector.

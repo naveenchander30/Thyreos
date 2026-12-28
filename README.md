@@ -1,4 +1,4 @@
-# yxorp
+# Thyreos
 
 A web application firewall engine for [Traefik](https://traefik.io), written in Go. It runs the
 [OWASP Core Rule Set](https://coreruleset.org) unmodified, gives the same verdicts as
@@ -18,7 +18,7 @@ Coraza v3.9.0, Core Rule Set v4.30.0, Traefik v3.8.3. Method, raw results and ca
 
 **Same verdicts**
 
-| | yxorp | Coraza |
+| | Thyreos | Coraza |
 |---|---|---|
 | Core Rule Set regression tests, as Go middleware | 5,193 of 5,193 | 5,193 of 5,193 |
 | The same tests through a real Traefik | 5,182 (own plugin) | 5,095 (ForwardAuth) |
@@ -34,7 +34,7 @@ does not also have with itself.
 
 **Less CPU time per request**
 
-| Request | Coraza | Coraza, fastest setup | yxorp |
+| Request | Coraza | Coraza, fastest setup | Thyreos |
 |---|---|---|---|
 | GET, three headers | 1.3 ms | 1.2 ms | **0.16 ms** |
 | GET, browser headers and query string | 3.6 ms | 2.1 ms | **0.48 ms** |
@@ -44,7 +44,7 @@ does not also have with itself.
 
 That is 3 to 8 times less than Coraza with its RE2 add-on and literal prefilter, on a busy laptop:
 trust the proportions, not the milliseconds. It is inspection only. The network hop between Traefik
-and yxorp comes on top and has not been measured.
+and Thyreos comes on top and has not been measured.
 
 ## Try it
 
@@ -52,13 +52,13 @@ and yxorp comes on top and has not been measured.
 cd deploy && docker compose up --build
 curl 'http://127.0.0.1:8080/?q=hello'                      # 200
 curl -g 'http://127.0.0.1:8080/?q=<script>alert(1)</script>'  # 403
-docker compose logs yxorp                                  # why
+docker compose logs thyreos                                  # why
 ```
 
 Or ask about one request without running a server:
 
 ```console
-$ go run ./cmd/yxorp explain request.txt
+$ go run ./cmd/thyreos explain request.txt
 Decision: BLOCK with status 403
 Score:    5, blocks from 5
 Work:     20646 units, limit 50000000
@@ -68,15 +68,15 @@ SCORE  RULE    LEVEL  SEVERITY  FIELD    MESSAGE
 ```
 
 [deploy/README.md](deploy/README.md) covers installation, the plugin's options and the settings that
-matter for security. [deploy/yxorp/yxorp.yml](deploy/yxorp/yxorp.yml) lists every setting.
+matter for security. [deploy/thyreos/thyreos.yml](deploy/thyreos/thyreos.yml) lists every setting.
 
 ## How it works
 
 ```
-client ──> Traefik ── plugin ──> yxorp ── parse ── rules ── score ── verdict
+client ──> Traefik ── plugin ──> thyreos ── parse ── rules ── score ── verdict
               │                    ├── GraphQL, OpenAPI
               v                    └── endpoint profiles
-           your app  ── response ──> yxorp
+           your app  ── response ──> thyreos
 ```
 
 Traefik interprets its plugins, and scanning text in an interpreter is far too slow. So the plugin
@@ -96,7 +96,7 @@ on and off, and with Coraza.
 
 ## Beyond the rule set
 
-**API awareness.** GraphQL syntax looks like SQL to many rules. On GraphQL paths yxorp parses the
+**API awareness.** GraphQL syntax looks like SQL to many rules. On GraphQL paths Thyreos parses the
 query and gives the rules only the values a client chose, so an ordinary query passes and an
 injection inside an argument is still caught. It reports queries that are too deep or too wide. With
 an OpenAPI document it also reports requests the document does not allow. Both can report only, or
@@ -109,7 +109,7 @@ cannot occupy a core for long.
 **Explained blocks.** The log says which field matched, what it looked like after decoding, which
 rules fired and how many points each one added. The client only sees a request id.
 
-**Learning mode.** yxorp can record the shape of normal parameters per endpoint (types, lengths, kinds
+**Learning mode.** Thyreos can record the shape of normal parameters per endpoint (types, lengths, kinds
 of characters; almost no values are stored) and suggest rules with the evidence for them. It never applies one:
 a person copies it into a rule file.
 
@@ -131,7 +131,7 @@ a person copies it into a rule file.
 | `internal/transform`, `internal/operator` | decoding functions; pattern, phrase and injection matching |
 | `internal/fields` | splits HTTP messages: forms, multipart, JSON, XML, cookies |
 | `internal/apiaware`, `internal/learn` | GraphQL and OpenAPI; endpoint profiles |
-| `internal/server`, `cmd/yxorp`, `plugin` | the service, the command and the Traefik plugin |
+| `internal/server`, `cmd/thyreos`, `plugin` | the service, the command and the Traefik plugin |
 | `bench` | the comparison with Coraza |
 
 ```sh
@@ -141,7 +141,7 @@ TRAEFIK_BIN=/path/to/traefik go test -tags e2e ./deploy/e2e    # plugin inside a
 
 [docs/plan.md](docs/plan.md) has the design and the service protocol.
 
-The first version of yxorp was a reverse proxy with a small WAF of its own. It is kept under the tag
+The first version, called yxorp, was a reverse proxy with a small WAF of its own. It is kept under the tag
 `v1`.
 
 ## Credits

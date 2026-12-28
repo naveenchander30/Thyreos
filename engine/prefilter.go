@@ -5,7 +5,7 @@ import (
 	"regexp/syntax"
 	"unicode"
 
-	"github.com/naveenchander30/yxorp/internal/operator"
+	"github.com/naveenchander30/thyreos/internal/operator"
 )
 
 // A check is a distinct operator with its argument. Many rules at different paranoia levels

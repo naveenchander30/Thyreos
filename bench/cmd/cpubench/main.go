@@ -32,9 +32,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/naveenchander30/yxorp/bench/engine"
-	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
-	"github.com/naveenchander30/yxorp/bench/engine/yxorpengine"
+	"github.com/naveenchander30/thyreos/bench/engine"
+	"github.com/naveenchander30/thyreos/bench/engine/corazaengine"
+	"github.com/naveenchander30/thyreos/bench/engine/thyreosengine"
 )
 
 // builders lists the engines that can be measured. A new engine is added here.
@@ -47,8 +47,8 @@ var builders = map[string]func() (engine.Engine, error){
 	"coraza-re2": func() (engine.Engine, error) {
 		return corazaengine.New(corazaengine.Options{Profile: corazaengine.Default, RE2: true})
 	},
-	"yxorp": func() (engine.Engine, error) {
-		return yxorpengine.New(yxorpengine.Options{Profile: corazaengine.Default})
+	"thyreos": func() (engine.Engine, error) {
+		return thyreosengine.New(thyreosengine.Options{Profile: corazaengine.Default})
 	},
 }
 

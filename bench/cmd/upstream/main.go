@@ -6,7 +6,7 @@ import (
 	"log"
 	"net/http"
 
-	"github.com/naveenchander30/yxorp/bench/internal/reflector"
+	"github.com/naveenchander30/thyreos/bench/internal/reflector"
 )
 
 func main() {

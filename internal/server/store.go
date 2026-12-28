@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // transaction is an allowed request that waits for its response. Whoever takes it out of the

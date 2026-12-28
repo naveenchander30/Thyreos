@@ -18,8 +18,8 @@ experimental:
   # Without this, Traefik starts without a plugin that failed to load.
   abortOnPluginFailure: true
   localPlugins:
-    yxorp:
-      moduleName: github.com/naveenchander30/yxorp
+    thyreos:
+      moduleName: github.com/naveenchander30/thyreos
 
 log:
   level: INFO

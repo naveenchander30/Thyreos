@@ -17,8 +17,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/naveenchander30/yxorp/engine"
-	"github.com/naveenchander30/yxorp/internal/server/fakeengine"
+	"github.com/naveenchander30/thyreos/engine"
+	"github.com/naveenchander30/thyreos/internal/server/fakeengine"
 )
 
 func writeFile(t *testing.T, name, text string) string {
@@ -31,7 +31,7 @@ func writeFile(t *testing.T, name, text string) string {
 }
 
 func TestLoadConfig(t *testing.T) {
-	p := writeFile(t, "yxorp.yml", `
+	p := writeFile(t, "thyreos.yml", `
 mode: detect
 paranoia_level: 2
 rules: {before_crs: [a.conf], after_crs: [/abs/b.conf]}
@@ -268,7 +268,7 @@ func TestServeReloadAndStop(t *testing.T) {
 
 // The example must stay valid and must state the defaults it claims.
 func TestExampleConfig(t *testing.T) {
-	cfg, err := loadConfig("../../deploy/yxorp/yxorp.yml")
+	cfg, err := loadConfig("../../deploy/thyreos/thyreos.yml")
 	if err != nil {
 		t.Fatal(err)
 	}

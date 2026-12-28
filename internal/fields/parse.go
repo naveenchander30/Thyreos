@@ -3,7 +3,7 @@ package fields
 import (
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/httpmsg"
+	"github.com/naveenchander30/thyreos/internal/httpmsg"
 )
 
 // Body processor names, the values of REQBODY_PROCESSOR.

@@ -9,7 +9,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 // Options configures a Learner. Zero values mean the defaults; values out of range are moved

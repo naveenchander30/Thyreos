@@ -7,10 +7,10 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/engine"
-	"github.com/naveenchander30/yxorp/internal/apiaware"
-	"github.com/naveenchander30/yxorp/internal/fields"
-	"github.com/naveenchander30/yxorp/internal/server"
+	"github.com/naveenchander30/thyreos/engine"
+	"github.com/naveenchander30/thyreos/internal/apiaware"
+	"github.com/naveenchander30/thyreos/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/server"
 )
 
 // buildEngine compiles the rules cfg describes. serve calls it again on SIGHUP.

@@ -10,7 +10,7 @@ than Coraza, explains every block, and understands APIs.
 
 ```
             request                        /v1/request
-client ───> Traefik ── plugin (Yaegi) ───────────────> yxorp service ── engine ── CRS
+client ───> Traefik ── plugin (Yaegi) ───────────────> thyreos service ── engine ── CRS
                │       or ForwardAuth ──/forwardauth──>     │
                v                          /v1/response      ├── apiaware  GraphQL, OpenAPI
               app  <── plugin ──────────────────────────>   └── learn     endpoint profiles
@@ -28,7 +28,7 @@ interpreter is 30 to 100 times slower than compiled Go. The plugin only carries 
 | `engine` | compile, evaluate, score, explain, limit | `engine/types.go` |
 | `internal/apiaware` | GraphQL extraction, OpenAPI checks | below |
 | `internal/learn` | endpoint profiles, rule suggestions | below |
-| `internal/server`, `cmd/yxorp` | the service | below |
+| `internal/server`, `cmd/thyreos` | the service | below |
 | `plugin` | Traefik plugin, standard library only | below |
 | `bench` | measures engines (own module) | `bench/README.md` |
 
@@ -64,7 +64,7 @@ Each branch owns its directories and nothing else. Contracts change only on `crs
 | `feat/seclang` | `seclang/` |
 | `feat/matching` | `internal/transform/`, `internal/operator/` |
 | `feat/fields` | `internal/fields/` |
-| `feat/service` | `internal/server/`, `cmd/yxorp/`, `plugin/`, `.traefik.yml`, `deploy/` |
+| `feat/service` | `internal/server/`, `cmd/thyreos/`, `plugin/`, `.traefik.yml`, `deploy/` |
 | `feat/api-aware` | `internal/apiaware/` |
 | `feat/learning` | `internal/learn/` |
 | `crs-engine` | `engine/`, `bench/`, documentation, integration |
@@ -72,7 +72,7 @@ Each branch owns its directories and nothing else. Contracts change only on `crs
 ## Service protocol
 
 The plugin speaks to the service with a framed body, so nothing is base64-encoded. Content
-type `application/x-yxorp-1`: a 4-byte big-endian length, that many bytes of JSON (the head),
+type `application/x-thyreos-1`: a 4-byte big-endian length, that many bytes of JSON (the head),
 then the raw message body to the end.
 
 - `POST /v1/request`, head `{"method","uri","proto","remote_addr","headers":[["name","value"],...],"expect_response":bool,"body_truncated":bool}`.

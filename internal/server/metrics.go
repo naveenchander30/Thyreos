@@ -9,7 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 const (
@@ -101,12 +101,12 @@ func (m *metrics) write(w io.Writer, open int) {
 		*phaseMetrics
 	}{{phaseRequest, &m.request}, {phaseResponse, &m.response}}
 
-	family("yxorp_inspections_total", "counter", "Inspected messages by verdict.")
+	family("thyreos_inspections_total", "counter", "Inspected messages by verdict.")
 	for _, p := range phases {
-		fmt.Fprintf(w, "yxorp_inspections_total{phase=%q,action=\"allow\"} %d\n", p.name, p.allowed.Load())
-		fmt.Fprintf(w, "yxorp_inspections_total{phase=%q,action=\"block\"} %d\n", p.name, p.blocked.Load())
+		fmt.Fprintf(w, "thyreos_inspections_total{phase=%q,action=\"allow\"} %d\n", p.name, p.allowed.Load())
+		fmt.Fprintf(w, "thyreos_inspections_total{phase=%q,action=\"block\"} %d\n", p.name, p.blocked.Load())
 	}
-	family("yxorp_inspection_duration_seconds", "histogram", "Time the engine spent on a message.")
+	family("thyreos_inspection_duration_seconds", "histogram", "Time the engine spent on a message.")
 	for _, p := range phases {
 		var sum int64
 		for i := range p.duration.buckets {
@@ -115,18 +115,18 @@ func (m *metrics) write(w io.Writer, open int) {
 				le = strconv.FormatFloat(durationBuckets[i], 'g', -1, 64)
 			}
 			sum += p.duration.buckets[i].Load()
-			fmt.Fprintf(w, "yxorp_inspection_duration_seconds_bucket{phase=%q,le=%q} %d\n", p.name, le, sum)
+			fmt.Fprintf(w, "thyreos_inspection_duration_seconds_bucket{phase=%q,le=%q} %d\n", p.name, le, sum)
 		}
-		fmt.Fprintf(w, "yxorp_inspection_duration_seconds_sum{phase=%q} %g\n", p.name, time.Duration(p.duration.nanos.Load()).Seconds())
-		fmt.Fprintf(w, "yxorp_inspection_duration_seconds_count{phase=%q} %d\n", p.name, sum)
+		fmt.Fprintf(w, "thyreos_inspection_duration_seconds_sum{phase=%q} %g\n", p.name, time.Duration(p.duration.nanos.Load()).Seconds())
+		fmt.Fprintf(w, "thyreos_inspection_duration_seconds_count{phase=%q} %d\n", p.name, sum)
 	}
-	family("yxorp_work_units_total", "counter", "Deterministic inspection work, roughly bytes looked at.")
+	family("thyreos_work_units_total", "counter", "Deterministic inspection work, roughly bytes looked at.")
 	for _, p := range phases {
-		fmt.Fprintf(w, "yxorp_work_units_total{phase=%q} %d\n", p.name, p.work.Load())
+		fmt.Fprintf(w, "thyreos_work_units_total{phase=%q} %d\n", p.name, p.work.Load())
 	}
-	family("yxorp_work_limit_exceeded_total", "counter", "Inspections stopped at the work limit.")
+	family("thyreos_work_limit_exceeded_total", "counter", "Inspections stopped at the work limit.")
 	for _, p := range phases {
-		fmt.Fprintf(w, "yxorp_work_limit_exceeded_total{phase=%q} %d\n", p.name, p.workExceeded.Load())
+		fmt.Fprintf(w, "thyreos_work_limit_exceeded_total{phase=%q} %d\n", p.name, p.workExceeded.Load())
 	}
 	rules := func(name, help string, c *ruleCounter) {
 		family(name, "counter", help)
@@ -144,24 +144,24 @@ func (m *metrics) write(w io.Writer, open int) {
 			fmt.Fprintf(w, "%s{rule_id=\"other\"} %d\n", name, c.other)
 		}
 	}
-	rules("yxorp_blocks_total", "Blocked messages by the rule that interrupted (0: not a rule).", &m.blocks)
-	rules("yxorp_blocked_matches_total", "Blocked messages by each rule that fired in them.", &m.matches)
+	rules("thyreos_blocks_total", "Blocked messages by the rule that interrupted (0: not a rule).", &m.blocks)
+	rules("thyreos_blocked_matches_total", "Blocked messages by each rule that fired in them.", &m.matches)
 
-	family("yxorp_open_transactions", "gauge", "Allowed requests waiting for their response.")
-	fmt.Fprintf(w, "yxorp_open_transactions %d\n", open)
+	family("thyreos_open_transactions", "gauge", "Allowed requests waiting for their response.")
+	fmt.Fprintf(w, "thyreos_open_transactions %d\n", open)
 	for _, c := range []struct {
 		name, help string
 		v          *atomic.Int64
 	}{
-		{"yxorp_transactions_expired_total", "Transactions closed because no response arrived in time.", &m.expired},
-		{"yxorp_transactions_evicted_total", "Transactions closed early to stay within the limits.", &m.evicted},
-		{"yxorp_transactions_unknown_total", "Responses for an unknown, used or expired transaction.", &m.unknownTx},
-		{"yxorp_body_limit_exceeded_total", "Bodies larger than max_body.", &m.bodyOver},
-		{"yxorp_bad_messages_total", "Malformed calls to the service.", &m.badFrames},
-		{"yxorp_engine_panics_total", "Panics recovered from the engine.", &m.panics},
-		{"yxorp_log_dropped_total", "Decision log lines dropped because the output was too slow.", &m.logDropped},
-		{"yxorp_reloads_total", "Successful rule reloads.", &m.reloads},
-		{"yxorp_reload_failures_total", "Failed rule reloads; the previous rules stayed active.", &m.reloadFailures},
+		{"thyreos_transactions_expired_total", "Transactions closed because no response arrived in time.", &m.expired},
+		{"thyreos_transactions_evicted_total", "Transactions closed early to stay within the limits.", &m.evicted},
+		{"thyreos_transactions_unknown_total", "Responses for an unknown, used or expired transaction.", &m.unknownTx},
+		{"thyreos_body_limit_exceeded_total", "Bodies larger than max_body.", &m.bodyOver},
+		{"thyreos_bad_messages_total", "Malformed calls to the service.", &m.badFrames},
+		{"thyreos_engine_panics_total", "Panics recovered from the engine.", &m.panics},
+		{"thyreos_log_dropped_total", "Decision log lines dropped because the output was too slow.", &m.logDropped},
+		{"thyreos_reloads_total", "Successful rule reloads.", &m.reloads},
+		{"thyreos_reload_failures_total", "Failed rule reloads; the previous rules stayed active.", &m.reloadFailures},
 	} {
 		family(c.name, "counter", c.help)
 		fmt.Fprintf(w, "%s %d\n", c.name, c.v.Load())

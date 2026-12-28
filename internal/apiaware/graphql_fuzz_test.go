@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 // ordinary matches what may disappear: ignored characters, punctuation, and names.

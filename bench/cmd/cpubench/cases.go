@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/bench/engine"
+	"github.com/naveenchander30/thyreos/bench/engine"
 )
 
 // reqCase is one kind of request the benchmark hands to an engine.

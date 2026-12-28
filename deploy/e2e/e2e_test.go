@@ -21,11 +21,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/naveenchander30/yxorp/internal/server"
-	"github.com/naveenchander30/yxorp/internal/server/fakeengine"
+	"github.com/naveenchander30/thyreos/internal/server"
+	"github.com/naveenchander30/thyreos/internal/server/fakeengine"
 )
 
-const module = "github.com/naveenchander30/yxorp"
+const module = "github.com/naveenchander30/thyreos"
 
 // stack is one Traefik with its own service and application.
 type stack struct {
@@ -200,7 +200,7 @@ providers: {file: {filename: dynamic.yml}}
 experimental:
   abortOnPluginFailure: true
   defaultRuntimeVersion: %s
-  localPlugins: {yxorp: {moduleName: github.com/naveenchander30/yxorp}}
+  localPlugins: {thyreos: {moduleName: github.com/naveenchander30/thyreos}}
 log: {level: INFO}
 `
 
@@ -214,10 +214,10 @@ http:
     open: {rule: "Host(` + "`open.test`" + `)", middlewares: [open], service: app}
     forward: {rule: "Host(` + "`forward.test`" + `)", middlewares: [forward], service: app}
   middlewares:
-    full: {plugin: {yxorp: {serviceURL: "http://SERVICE", inspectResponses: true, maxResponseBody: 65536}}}
-    partial: {plugin: {yxorp: {serviceURL: "http://SERVICE", bodyLimitAction: partial}}}
-    closed: {plugin: {yxorp: {serviceURL: "http://127.0.0.1:21009"}}}
-    open: {plugin: {yxorp: {serviceURL: "http://127.0.0.1:21009", failureMode: open, inspectResponses: true}}}
+    full: {plugin: {thyreos: {serviceURL: "http://SERVICE", inspectResponses: true, maxResponseBody: 65536}}}
+    partial: {plugin: {thyreos: {serviceURL: "http://SERVICE", bodyLimitAction: partial}}}
+    closed: {plugin: {thyreos: {serviceURL: "http://127.0.0.1:21009"}}}
+    open: {plugin: {thyreos: {serviceURL: "http://127.0.0.1:21009", failureMode: open, inspectResponses: true}}}
     forward:
       forwardAuth:
         address: "http://SERVICE/forwardauth"

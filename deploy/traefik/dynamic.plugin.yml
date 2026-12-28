@@ -8,8 +8,8 @@ http:
   middlewares:
     waf:
       plugin:
-        yxorp:
-          serviceURL: "http://yxorp:9500"
+        thyreos:
+          serviceURL: "http://thyreos:9500"
           failureMode: closed        # 503 when the service cannot be reached; or: open
           inspectResponses: true
   services:

@@ -1,4 +1,4 @@
-# Running yxorp with Traefik
+# Running Thyreos with Traefik
 
 ```sh
 cd deploy
@@ -8,7 +8,7 @@ docker compose -f docker-compose.yml -f docker-compose.forwardauth.yml up --buil
 
 `DEMO_PORT=9000 docker compose up` uses another port. The application is
 [whoami](https://github.com/traefik/whoami), which prints the request it receives. Try
-`curl 'http://127.0.0.1:8080/?q=<script>alert(1)</script>'`, then `docker compose logs yxorp`.
+`curl 'http://127.0.0.1:8080/?q=<script>alert(1)</script>'`, then `docker compose logs thyreos`.
 
 ## Plugin or ForwardAuth
 
@@ -16,15 +16,15 @@ docker compose -f docker-compose.yml -f docker-compose.forwardauth.yml up --buil
 |---|---|---|
 | Inspects responses | yes, if `inspectResponses` is on | no |
 | Body over the limit | 413, or inspects the first part | 401 from Traefik |
-| yxorp unreachable | 503, or lets requests pass | 500 |
+| Thyreos unreachable | 503, or lets requests pass | 500 |
 | Client's protocol version, `Host` and `Transfer-Encoding` | passed on | version unknown, HTTP/1.1 assumed |
 
 ## Settings that matter for security
 
 - **`encodeQuerySemicolons: true`** on every entry point. Traefik otherwise turns `;` in a query into
   `&`, which hides attacks from the rules (measured in `bench/README.md`).
-- **`trustForwardHeader: false`** for ForwardAuth. yxorp believes the `X-Forwarded-*` headers there.
-- **Only Traefik may reach yxorp's port.** It has no login, and its answers name the matching rules.
+- **`trustForwardHeader: false`** for ForwardAuth. Thyreos believes the `X-Forwarded-*` headers there.
+- **Only Traefik may reach Thyreos's port.** It has no login, and its answers name the matching rules.
   It listens on loopback by default; in the compose file it is on an internal network.
 
 ## Plugin options
@@ -32,8 +32,8 @@ docker compose -f docker-compose.yml -f docker-compose.forwardauth.yml up --buil
 | Option | Default | |
 |---|---|---|
 | `serviceURL` | `http://127.0.0.1:9500` | |
-| `timeout` | `5s` | for one call to yxorp |
-| `failureMode` | `closed` | `open` lets messages pass when yxorp gives no decision |
+| `timeout` | `5s` | for one call to Thyreos |
+| `failureMode` | `closed` | `open` lets messages pass when Thyreos gives no decision |
 | `maxRequestBody` | `1048576` | bytes held in memory and inspected; keep it at or below `max_body` |
 | `bodyLimitAction` | `block` | `partial`: inspect the first part, forward everything |
 | `inspectResponses` | `false` | |
@@ -54,10 +54,10 @@ do not work through the plugin. Route them around it.
 
 ## Service
 
-`yxorp/yxorp.yml` lists every setting. `yxorp check -config FILE` validates it, and
-`yxorp explain -config FILE request.txt` explains the decision on a raw HTTP request.
+`thyreos/thyreos.yml` lists every setting. `thyreos check -config FILE` validates it, and
+`thyreos explain -config FILE request.txt` explains the decision on a raw HTTP request.
 
-`SIGHUP` (`docker compose kill -s HUP yxorp`) loads the rules again and reopens the log file. If the
+`SIGHUP` (`docker compose kill -s HUP thyreos`) loads the rules again and reopens the log file. If the
 new rules are broken the old ones stay active. Addresses, limits and log settings need a restart.
 
 The log has one JSON line per decision, under the request id the blocked client sees. It never has the
@@ -66,7 +66,7 @@ values are included, cut to 200 bytes, unless `log.redact` is on.
 
 ## Learning mode
 
-Set `learn.enabled: true`, `learn.file` and `admin_listen`. yxorp then records endpoint profiles from
+Set `learn.enabled: true`, `learn.file` and `admin_listen`. Thyreos then records endpoint profiles from
 requests in which it found nothing. The admin address serves:
 
 - `/admin/learn/suggestions`: rules, each with its evidence and what it would have flagged so far
@@ -75,7 +75,7 @@ requests in which it found nothing. The admin address serves:
 
 A suggestion appears after 1,000 requests from 20 clients over 7 days. To use one, copy its rule into a file
 listed under `rules.before_crs` and send `SIGHUP`. Someone who controls several addresses during the
-learning period can widen a profile, so read the evidence first. yxorp must see real client addresses,
+learning period can widen a profile, so read the evidence first. Thyreos must see real client addresses,
 otherwise all requests seem to come from one client and nothing is suggested.
 
 ## Tests

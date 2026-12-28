@@ -1,4 +1,4 @@
-# Traefik with the yxorp plugin in front of a demo application. See README.md.
+# Traefik with the thyreos plugin in front of a demo application. See README.md.
 services:
   traefik:
     image: traefik:v3.8
@@ -10,19 +10,19 @@ services:
       - ./traefik/traefik.yml:/etc/traefik/traefik.yml:ro,z
       - ./traefik/dynamic.plugin.yml:/etc/traefik/dynamic.yml:ro,z
       # Local plugin mode: Traefik looks for the source under /plugins-local.
-      - ../.traefik.yml:/plugins-local/src/github.com/naveenchander30/yxorp/.traefik.yml:ro,z
-      - ../go.mod:/plugins-local/src/github.com/naveenchander30/yxorp/go.mod:ro,z
-      - ../plugin:/plugins-local/src/github.com/naveenchander30/yxorp/plugin:ro,z
+      - ../.traefik.yml:/plugins-local/src/github.com/naveenchander30/thyreos/.traefik.yml:ro,z
+      - ../go.mod:/plugins-local/src/github.com/naveenchander30/thyreos/go.mod:ro,z
+      - ../plugin:/plugins-local/src/github.com/naveenchander30/thyreos/plugin:ro,z
     networks: [front, inspection, backend]
-    depends_on: [yxorp, app]
+    depends_on: [thyreos, app]
 
-  yxorp:
-    image: ${YXORP_IMAGE:-yxorp:dev}
+  thyreos:
+    image: ${THYREOS_IMAGE:-thyreos:dev}
     build:
       context: ..
       dockerfile: deploy/Dockerfile
     volumes:
-      - ./yxorp/yxorp.yml:/etc/yxorp/yxorp.yml:ro,z
+      - ./thyreos/thyreos.yml:/etc/thyreos/thyreos.yml:ro,z
     networks: [inspection]   # only Traefik can reach it
     read_only: true
     cap_drop: [ALL]

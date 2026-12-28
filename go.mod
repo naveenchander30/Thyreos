@@ -1,4 +1,4 @@
-module github.com/naveenchander30/yxorp
+module github.com/naveenchander30/thyreos
 
 go 1.26.0
 

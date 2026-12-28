@@ -12,7 +12,7 @@ http:
   middlewares:
     waf:
       plugin:
-        yxorp:
+        thyreos:
           serviceURL: "http://127.0.0.1:19500"
           timeout: 30s
           inspectResponses: true

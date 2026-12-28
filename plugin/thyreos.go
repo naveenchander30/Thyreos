@@ -1,4 +1,4 @@
-// Package yxorp is a Traefik middleware plugin that lets the yxorp service judge requests and,
+// Package thyreos is a Traefik middleware plugin that lets the thyreos service judge requests and,
 // if configured, responses.
 //
 // Traefik interprets this code (Yaegi). It therefore uses only the standard library, moves
@@ -8,7 +8,7 @@
 // assigning several struct fields in one statement (x.a, x.b = 1, 2 changes nothing), method
 // values such as dialer.DialContext, and passing a struct through interface{} to encoding/json.
 // deploy/e2e tests the plugin in both interpreters; compiled tests do not notice these.
-package yxorp
+package thyreos
 
 import (
 	"bytes"
@@ -29,7 +29,7 @@ import (
 
 // Config is the middleware configuration in Traefik.
 type Config struct {
-	// ServiceURL is the address of the yxorp service.
+	// ServiceURL is the address of the thyreos service.
 	ServiceURL string `json:"serviceURL,omitempty" yaml:"serviceURL,omitempty"`
 	// Timeout limits one call to the service, for example "5s".
 	Timeout string `json:"timeout,omitempty" yaml:"timeout,omitempty"`
@@ -86,20 +86,20 @@ type middleware struct {
 func New(_ context.Context, next http.Handler, config *Config, name string) (http.Handler, error) {
 	base, err := url.Parse(config.ServiceURL)
 	if err != nil || (base.Scheme != "http" && base.Scheme != "https") || base.Host == "" {
-		return nil, fmt.Errorf("yxorp: serviceURL %q is not an http or https address", config.ServiceURL)
+		return nil, fmt.Errorf("thyreos: serviceURL %q is not an http or https address", config.ServiceURL)
 	}
 	timeout, err := time.ParseDuration(config.Timeout)
 	if err != nil || timeout <= 0 {
-		return nil, fmt.Errorf("yxorp: timeout %q is not a positive duration such as 5s", config.Timeout)
+		return nil, fmt.Errorf("thyreos: timeout %q is not a positive duration such as 5s", config.Timeout)
 	}
 	if config.FailureMode != "closed" && config.FailureMode != "open" {
-		return nil, fmt.Errorf("yxorp: failureMode %q is not closed or open", config.FailureMode)
+		return nil, fmt.Errorf("thyreos: failureMode %q is not closed or open", config.FailureMode)
 	}
 	if config.BodyLimitAction != "block" && config.BodyLimitAction != "partial" {
-		return nil, fmt.Errorf("yxorp: bodyLimitAction %q is not block or partial", config.BodyLimitAction)
+		return nil, fmt.Errorf("thyreos: bodyLimitAction %q is not block or partial", config.BodyLimitAction)
 	}
 	if config.MaxRequestBody <= 0 || config.MaxResponseBody <= 0 {
-		return nil, errors.New("yxorp: maxRequestBody and maxResponseBody must be positive")
+		return nil, errors.New("thyreos: maxRequestBody and maxResponseBody must be positive")
 	}
 	m := &middleware{
 		next:        next,
@@ -241,5 +241,5 @@ func (m *middleware) log(format string, args ...interface{}) {
 		}
 		return r
 	}, fmt.Sprintf(format, args...))
-	_, _ = os.Stderr.WriteString("yxorp " + m.name + ": " + line + "\n")
+	_, _ = os.Stderr.WriteString("thyreos " + m.name + ": " + line + "\n")
 }
