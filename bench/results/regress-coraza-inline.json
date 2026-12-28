@@ -1,0 +1,186 @@
+{
+  "label": "Coraza as Go middleware",
+  "target": "127.0.0.1:18092",
+  "tests": 5193,
+  "passed": 5193,
+  "failed": 0,
+  "ignored": 0,
+  "skipped": 0,
+  "seconds": 119.917068198,
+  "families": [
+    {
+      "family": "901",
+      "name": "initialization",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "family": "911",
+      "name": "method enforcement",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "family": "913",
+      "name": "scanner detection",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "family": "920",
+      "name": "protocol enforcement",
+      "passed": 428,
+      "failed": 0
+    },
+    {
+      "family": "921",
+      "name": "protocol attack",
+      "passed": 117,
+      "failed": 0
+    },
+    {
+      "family": "922",
+      "name": "multipart attack",
+      "passed": 47,
+      "failed": 0
+    },
+    {
+      "family": "930",
+      "name": "local file inclusion",
+      "passed": 83,
+      "failed": 0
+    },
+    {
+      "family": "931",
+      "name": "remote file inclusion",
+      "passed": 42,
+      "failed": 0
+    },
+    {
+      "family": "932",
+      "name": "remote code execution",
+      "passed": 1089,
+      "failed": 0
+    },
+    {
+      "family": "933",
+      "name": "PHP injection",
+      "passed": 442,
+      "failed": 0
+    },
+    {
+      "family": "934",
+      "name": "generic attack",
+      "passed": 282,
+      "failed": 0
+    },
+    {
+      "family": "941",
+      "name": "cross-site scripting",
+      "passed": 263,
+      "failed": 0
+    },
+    {
+      "family": "942",
+      "name": "SQL injection",
+      "passed": 1032,
+      "failed": 0
+    },
+    {
+      "family": "943",
+      "name": "session fixation",
+      "passed": 47,
+      "failed": 0
+    },
+    {
+      "family": "944",
+      "name": "Java attack",
+      "passed": 1176,
+      "failed": 0
+    },
+    {
+      "family": "949",
+      "name": "blocking evaluation",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "family": "950",
+      "name": "data leakage",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "family": "951",
+      "name": "data leakage: SQL",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "family": "952",
+      "name": "data leakage: Java",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "family": "953",
+      "name": "data leakage: PHP",
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "family": "954",
+      "name": "data leakage: IIS",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "family": "955",
+      "name": "web shells",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "family": "956",
+      "name": "data leakage: Ruby",
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "family": "959",
+      "name": "blocking evaluation (response)",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "family": "980",
+      "name": "correlation",
+      "passed": 3,
+      "failed": 0
+    }
+  ],
+  "failed_tests": [],
+  "failures": null,
+  "slowest_tests": [
+    {
+      "test": "920390-1",
+      "seconds": 3.972911844
+    },
+    {
+      "test": "951140-1",
+      "seconds": 0.388553771
+    },
+    {
+      "test": "920420-6",
+      "seconds": 0.258002721
+    },
+    {
+      "test": "920380-1",
+      "seconds": 0.245756682
+    },
+    {
+      "test": "932340-20",
+      "seconds": 0.243386276
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "clock": "process CPU time",
+  "cpu_budget_per_measurement": "1.5s",
+  "cpus_available": 4,
+  "engines": [
+    {
+      "engine": "coraza",
+      "load_ms_cpu": 1070,
+      "resident_mb_after_load": 77,
+      "resident_mb_peak": 105,
+      "results": [
+        {
+          "case": "GET, three headers, no body",
+          "cpu_ms_per_request": 2.235738095238095,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            2.235738095238095,
+            2.551328231292517,
+            2.8452523540489643,
+            2.8886461538461536,
+            2.2835577507598783
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "GET, browser headers + query string",
+          "cpu_ms_per_request": 6.102926829268292,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            10.057319999999999,
+            8.513282485875706,
+            7.614395939086295,
+            6.102926829268292,
+            6.915119815668202
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 2 KB JSON, one long string",
+          "cpu_ms_per_request": 56.23118518518518,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            56.27707407407407,
+            56.23118518518518,
+            69.5770909090909,
+            63.19020833333334,
+            59.99619230769231
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 64 KB JSON, one long string",
+          "cpu_ms_per_request": 1375.005,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            1598.529,
+            1950.448,
+            1999.886,
+            1733.467,
+            1375.005
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 18 KB JSON, 900 short fields",
+          "cpu_ms_per_request": 1007.9245,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            1116.14,
+            1219.663,
+            1007.9245,
+            1115.245,
+            1093.7625
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "attack: SQL injection in query string",
+          "cpu_ms_per_request": 3.7423341645885286,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            4.8900618892508145,
+            5.037107382550335,
+            3.7423341645885286,
+            4.5336555891238675,
+            4.00152
+          ],
+          "blocked": true,
+          "attack": true
+        },
+        {
+          "case": "attack: \u003cscript\u003e in JSON body",
+          "cpu_ms_per_request": 7.46555223880597,
+          "relative_to_first_engine": 1,
+          "cpu_ms_per_request_by_round": [
+            8.848123529411765,
+            9.826856209150327,
+            7.46555223880597,
+            8.085521505376343,
+            9.163981707317074
+          ],
+          "blocked": true,
+          "attack": true
+        }
+      ]
+    },
+    {
+      "engine": "coraza-re2",
+      "load_ms_cpu": 2121,
+      "resident_mb_after_load": 143,
+      "resident_mb_peak": 214,
+      "results": [
+        {
+          "case": "GET, three headers, no body",
+          "cpu_ms_per_request": 1.9240089743589746,
+          "relative_to_first_engine": 1.0021803308874324,
+          "cpu_ms_per_request_by_round": [
+            2.5505483870967742,
+            2.556890971039182,
+            2.4059278846153846,
+            1.9240089743589746,
+            3.0535162601626014
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "GET, browser headers + query string",
+          "cpu_ms_per_request": 4.646885448916408,
+          "relative_to_first_engine": 0.671989144481278,
+          "cpu_ms_per_request_by_round": [
+            6.136648979591837,
+            7.248183574879227,
+            4.992176079734219,
+            6.351139240506329,
+            4.646885448916408
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 2 KB JSON, one long string",
+          "cpu_ms_per_request": 8.849888235294118,
+          "relative_to_first_engine": 0.1597882705609869,
+          "cpu_ms_per_request_by_round": [
+            10.307753424657534,
+            8.985083832335329,
+            11.980706349206349,
+            9.885980263157895,
+            8.849888235294118
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 64 KB JSON, one long string",
+          "cpu_ms_per_request": 132.10891666666666,
+          "relative_to_first_engine": 0.08459915548519599,
+          "cpu_ms_per_request_by_round": [
+            136.9479090909091,
+            163.1845,
+            169.18866666666668,
+            132.10891666666666,
+            159.4221
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 18 KB JSON, 900 short fields",
+          "cpu_ms_per_request": 337.9586,
+          "relative_to_first_engine": 0.38561369001109325,
+          "cpu_ms_per_request_by_round": [
+            395.25825,
+            470.31875,
+            392.80775,
+            337.9586,
+            441.05425
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "attack: SQL injection in query string",
+          "cpu_ms_per_request": 2.485061258278146,
+          "relative_to_first_engine": 0.7715285233323202,
+          "cpu_ms_per_request_by_round": [
+            3.5146955503512882,
+            3.886272020725389,
+            2.485061258278146,
+            3.513374707259953,
+            3.3405488888888892
+          ],
+          "blocked": true,
+          "attack": true
+        },
+        {
+          "case": "attack: \u003cscript\u003e in JSON body",
+          "cpu_ms_per_request": 4.441710059171598,
+          "relative_to_first_engine": 0.5308072648717101,
+          "cpu_ms_per_request_by_round": [
+            4.441710059171598,
+            5.216166666666667,
+            4.551012084592145,
+            5.11084693877551,
+            4.458032640949555
+          ],
+          "blocked": true,
+          "attack": true
+        }
+      ]
+    }
+  ],
+  "go": "go1.26.12-X:nodwarf5",
+  "load_average_at_start": "20.91",
+  "platform": "linux/amd64",
+  "rounds": 5
+}
