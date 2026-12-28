@@ -64,6 +64,20 @@ The log has one JSON line per decision, under the request id the blocked client 
 query string, and values from cookies and login headers are always left out. Other matched
 values are included, cut to 200 bytes, unless `log.redact` is on.
 
+## Learning mode
+
+Set `learn.enabled: true`, `learn.file` and `admin_listen`. yxorp then records endpoint profiles from
+requests in which it found nothing. The admin address serves:
+
+- `/admin/learn/suggestions`: rules, each with its evidence and what it would have flagged so far
+- `/admin/learn/openapi`: a draft OpenAPI document
+- `/admin/learn/stats`
+
+A suggestion appears after 1,000 requests from 20 clients over 7 days. To use one, copy its rule into a file
+listed under `rules.before_crs` and send `SIGHUP`. Someone who controls several addresses during the
+learning period can widen a profile, so read the evidence first. yxorp must see real client addresses,
+otherwise all requests seem to come from one client and nothing is suggested.
+
 ## Tests
 
 `go test -tags e2e ./deploy/e2e` runs the plugin inside a real Traefik, in both versions of its

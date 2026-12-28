@@ -1,0 +1,30 @@
+===== A. ATTACKS (a WAF should answer 403) =====
+403  | SQL injection in query: id=1' OR 1=1--               | 942100 SQL Injection Attack Detected via libinjection
+403  | SQL injection in query: UNION SELECT ... FROM users  | 942100 SQL Injection Attack Detected via libinjection + 942190 Detects SQL code execution and information gathering attempts + 942270 Looking for basic sql injection. Common attack string for mysql, oracle and others
+403  | SQL injection in query: id=1' OR '1'='1              | 942100 SQL Injection Attack Detected via libinjection
+403  | SQL injection in form body: username=admin' OR ...   | 942100 SQL Injection Attack Detected via libinjection
+200  | SQL injection in a custom header                     | 
+403  | XSS in query: q=<script>alert(1)</script>            | 941100 XSS Attack Detected via libinjection + 941110 XSS Filter - Category 1: Script Tag Vector + 941160 NoScript XSS InjectionChecker: HTML Injection
+403  | XSS in query: text=<script>alert("XSS")</script>     | 941100 XSS Attack Detected via libinjection + 941110 XSS Filter - Category 1: Script Tag Vector + 941160 NoScript XSS InjectionChecker: HTML Injection
+403  | XSS in JSON body                                     | 941100 XSS Attack Detected via libinjection + 941110 XSS Filter - Category 1: Script Tag Vector + 941160 NoScript XSS InjectionChecker: HTML Injection
+403  | Path traversal in query: path=../../etc/passwd       | 930100 Path Traversal Attack (/../) or (/.../) + 930100 Path Traversal Attack (/../) or (/.../) + 930110 Path Traversal Attack (/../) or (/.../)
+200  | Path traversal in path: /static/../../etc/passwd     | 
+403  | Command injection in query: ;cat /etc/passwd         | 930120 OS File Access Attempt + 932160 Remote Command Execution: Unix Shell Code Found
+403  | Log4Shell in query: ${jndi:ldap://...}               | 932130 Remote Command Execution: Unix Shell Expression Found + 933135 PHP Injection Attack: Variable Access Found + 944150 Potential Remote Command Execution: Log4j / Log4shell
+403  | Log4Shell in a custom header                         | 944150 Potential Remote Command Execution: Log4j / Log4shell
+403  | Scanner user agent: sqlmap                           | 913100 Found User-Agent associated with security scanner
+
+===== B. ORDINARY TRAFFIC (should answer 200) =====
+200  | plain GET /api/test                                  | 
+200  | Browser: typed URL (no Referer)                      | 
+200  | Browser: link from a search engine (Referer)         | 
+200  | Browser: fetch() from the same site                  | 
+200  | Single-page app calling the API cross-origin         | 
+200  | API call with a JWT bearer token                     | 
+200  | JSON body with plain words                           | 
+200  | JSON body: caption 'photo: sunset at the beach'      | 
+200  | XML request body                                     | 
+200  | GraphQL query with __typename                        | 
+200  | GET /index.php                                       | 
+
+attacks blocked: 12 of 14 | ordinary requests blocked: 0 of 11

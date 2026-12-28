@@ -5,6 +5,7 @@
 #   ./run.sh regress-traefik   the same suite through Traefik and its ForwardAuth middleware
 #   ./run.sh probes            25 hand-written requests through Traefik
 #   ./run.sh cpu               CPU time per request, in process
+#   ./run.sh diff              verdicts of yxorp and Coraza on mutated requests, for 75 seconds
 #   ./run.sh all               all of the above
 #
 # Environment:
@@ -154,11 +155,18 @@ cpu() {
   ${pin[@]+"${pin[@]}"} "$BIN/cpubench" -engines coraza,coraza-re2,yxorp ${CPUBENCH_FLAGS:-} -out "$RESULTS/cpu.json"
 }
 
+compare() {
+  echo "== yxorp and Coraza on the same mutated requests"
+  # Coraza writes uploads to TMPDIR: if that is full, it rejects them and the run is worthless.
+  "$BIN/diff" -duration "${DIFF_DURATION:-75s}" 2>"$RUN/diff.err" | tee "$RESULTS/diff.txt"
+}
+
 case ${1:-} in
+  diff)            build; compare ;;
   regress-inline)  build; regress_inline ;;
   regress-traefik) build; regress_traefik ;;
   probes)          build; probes ;;
   cpu)             build; cpu ;;
-  all)             build; regress_inline; regress_traefik; probes; cpu ;;
+  all)             build; regress_inline; regress_traefik; probes; cpu; compare ;;
   *) sed -n '2,/^$/p' "$0" | sed 's/^# \{0,1\}//'; exit 2 ;;
 esac

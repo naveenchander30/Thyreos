@@ -1,108 +1,108 @@
 {
   "clock": "process CPU time",
-  "cpu_budget_per_measurement": "1.5s",
+  "cpu_budget_per_measurement": "500ms",
   "cpus_available": 4,
   "engines": [
     {
       "engine": "coraza",
-      "load_ms_cpu": 1070,
-      "resident_mb_after_load": 77,
-      "resident_mb_peak": 105,
+      "load_ms_cpu": 1662,
+      "resident_mb_after_load": 66,
+      "resident_mb_peak": 91,
       "results": [
         {
           "case": "GET, three headers, no body",
-          "cpu_ms_per_request": 2.235738095238095,
+          "cpu_ms_per_request": 1.3385828877005348,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            2.235738095238095,
-            2.551328231292517,
-            2.8452523540489643,
-            2.8886461538461536,
-            2.2835577507598783
+            1.3385828877005348,
+            1.7295931034482759,
+            5.266231578947368,
+            4.819307692307692,
+            2.0937029288702926
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "GET, browser headers + query string",
-          "cpu_ms_per_request": 6.102926829268292,
+          "cpu_ms_per_request": 3.62331884057971,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            10.057319999999999,
-            8.513282485875706,
-            7.614395939086295,
-            6.102926829268292,
-            6.915119815668202
+            3.62331884057971,
+            5.543769230769231,
+            5.731602272727272,
+            13.555054054054054,
+            22.015478260869564
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "POST 2 KB JSON, one long string",
-          "cpu_ms_per_request": 56.23118518518518,
+          "cpu_ms_per_request": 30.42358823529412,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            56.27707407407407,
-            56.23118518518518,
-            69.5770909090909,
-            63.19020833333334,
-            59.99619230769231
+            30.42358823529412,
+            129.55275,
+            126.87180000000001,
+            126.39075,
+            167.25333333333333
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "POST 64 KB JSON, one long string",
-          "cpu_ms_per_request": 1375.005,
+          "cpu_ms_per_request": 1486.839,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            1598.529,
-            1950.448,
-            1999.886,
-            1733.467,
-            1375.005
+            1790.125,
+            1486.839,
+            2016.766,
+            1843.489,
+            2340.372
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "POST 18 KB JSON, 900 short fields",
-          "cpu_ms_per_request": 1007.9245,
+          "cpu_ms_per_request": 618.24,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            1116.14,
-            1219.663,
-            1007.9245,
-            1115.245,
-            1093.7625
+            726.392,
+            943.627,
+            618.24,
+            1271.377,
+            3211.96
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "attack: SQL injection in query string",
-          "cpu_ms_per_request": 3.7423341645885286,
+          "cpu_ms_per_request": 1.9033498098859316,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            4.8900618892508145,
-            5.037107382550335,
-            3.7423341645885286,
-            4.5336555891238675,
-            4.00152
+            1.9033498098859316,
+            3.9126074074074073,
+            5.655808988764045,
+            2.1150210970464136,
+            9.892705882352942
           ],
           "blocked": true,
           "attack": true
         },
         {
           "case": "attack: \u003cscript\u003e in JSON body",
-          "cpu_ms_per_request": 7.46555223880597,
+          "cpu_ms_per_request": 6.130280487804878,
           "relative_to_first_engine": 1,
           "cpu_ms_per_request_by_round": [
-            8.848123529411765,
-            9.826856209150327,
-            7.46555223880597,
-            8.085521505376343,
-            9.163981707317074
+            17.80248275862069,
+            16.737566666666666,
+            14.233083333333333,
+            6.130280487804878,
+            24.200238095238095
           ],
           "blocked": true,
           "attack": true
@@ -111,104 +111,210 @@
     },
     {
       "engine": "coraza-re2",
-      "load_ms_cpu": 2121,
-      "resident_mb_after_load": 143,
-      "resident_mb_peak": 214,
+      "load_ms_cpu": 1680,
+      "resident_mb_after_load": 120,
+      "resident_mb_peak": 197,
       "results": [
         {
           "case": "GET, three headers, no body",
-          "cpu_ms_per_request": 1.9240089743589746,
-          "relative_to_first_engine": 1.0021803308874324,
+          "cpu_ms_per_request": 1.236162962962963,
+          "relative_to_first_engine": 0.8332449920990886,
           "cpu_ms_per_request_by_round": [
-            2.5505483870967742,
-            2.556890971039182,
-            2.4059278846153846,
-            1.9240089743589746,
-            3.0535162601626014
+            2.954764705882353,
+            1.236162962962963,
+            3.819272727272727,
+            4.015664,
+            1.8397985347985348
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "GET, browser headers + query string",
-          "cpu_ms_per_request": 4.646885448916408,
-          "relative_to_first_engine": 0.671989144481278,
+          "cpu_ms_per_request": 2.1411489361702127,
+          "relative_to_first_engine": 0.5811930233526205,
           "cpu_ms_per_request_by_round": [
-            6.136648979591837,
-            7.248183574879227,
-            4.992176079734219,
-            6.351139240506329,
-            4.646885448916408
+            2.1411489361702127,
+            3.222,
+            5.228677083333333,
+            6.664276315789474,
+            5.104479591836735
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "POST 2 KB JSON, one long string",
-          "cpu_ms_per_request": 8.849888235294118,
-          "relative_to_first_engine": 0.1597882705609869,
+          "cpu_ms_per_request": 3.8529999999999998,
+          "relative_to_first_engine": 0.1212218575059194,
           "cpu_ms_per_request_by_round": [
-            10.307753424657534,
-            8.985083832335329,
-            11.980706349206349,
-            9.885980263157895,
-            8.849888235294118
+            3.8529999999999998,
+            15.704625,
+            8.113483870967743,
+            12.559099999999999,
+            20.935708333333334
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "POST 64 KB JSON, one long string",
-          "cpu_ms_per_request": 132.10891666666666,
-          "relative_to_first_engine": 0.08459915548519599,
+          "cpu_ms_per_request": 62.85425,
+          "relative_to_first_engine": 0.06047124133816775,
           "cpu_ms_per_request_by_round": [
-            136.9479090909091,
-            163.1845,
-            169.18866666666668,
-            132.10891666666666,
-            159.4221
+            62.85425,
+            89.911,
+            141.777,
+            169.319,
+            118.2382
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "POST 18 KB JSON, 900 short fields",
-          "cpu_ms_per_request": 337.9586,
-          "relative_to_first_engine": 0.38561369001109325,
+          "cpu_ms_per_request": 145.835,
+          "relative_to_first_engine": 0.24670961115424428,
           "cpu_ms_per_request_by_round": [
-            395.25825,
-            470.31875,
-            392.80775,
-            337.9586,
-            441.05425
+            145.835,
+            622.35,
+            152.52575,
+            187.47400000000002,
+            842.976
           ],
           "blocked": false,
           "attack": false
         },
         {
           "case": "attack: SQL injection in query string",
-          "cpu_ms_per_request": 2.485061258278146,
-          "relative_to_first_engine": 0.7715285233323202,
+          "cpu_ms_per_request": 1.398377094972067,
+          "relative_to_first_engine": 0.7697228073052614,
           "cpu_ms_per_request_by_round": [
-            3.5146955503512882,
-            3.886272020725389,
-            2.485061258278146,
-            3.513374707259953,
-            3.3405488888888892
+            1.398377094972067,
+            5.108387755102041,
+            4.353405172413793,
+            2.526040404040404,
+            7.201771428571429
           ],
           "blocked": true,
           "attack": true
         },
         {
           "case": "attack: \u003cscript\u003e in JSON body",
-          "cpu_ms_per_request": 4.441710059171598,
-          "relative_to_first_engine": 0.5308072648717101,
+          "cpu_ms_per_request": 3.06839263803681,
+          "relative_to_first_engine": 0.506831336787704,
           "cpu_ms_per_request_by_round": [
-            4.441710059171598,
-            5.216166666666667,
-            4.551012084592145,
-            5.11084693877551,
-            4.458032640949555
+            3.6093309352517986,
+            10.96986956521739,
+            7.394691176470588,
+            3.06839263803681,
+            12.265439024390243
+          ],
+          "blocked": true,
+          "attack": true
+        }
+      ]
+    },
+    {
+      "engine": "yxorp",
+      "load_ms_cpu": 1793,
+      "resident_mb_after_load": 87,
+      "resident_mb_peak": 96,
+      "results": [
+        {
+          "case": "GET, three headers, no body",
+          "cpu_ms_per_request": 0.16288078175895765,
+          "relative_to_first_engine": 0.12137776067600119,
+          "cpu_ms_per_request_by_round": [
+            0.24430776746458233,
+            0.16288078175895765,
+            0.23824106717484517,
+            0.5849567757009346,
+            0.35362146892655366
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "GET, browser headers + query string",
+          "cpu_ms_per_request": 0.4785320574162679,
+          "relative_to_first_engine": 0.15035402311505816,
+          "cpu_ms_per_request_by_round": [
+            0.4785320574162679,
+            0.847414551607445,
+            2.0749834024896265,
+            2.038056910569106,
+            0.857138698630137
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 2 KB JSON, one long string",
+          "cpu_ms_per_request": 1.0165609756097562,
+          "relative_to_first_engine": 0.033413579218458306,
+          "cpu_ms_per_request_by_round": [
+            1.0165609756097562,
+            4.973524752475248,
+            1.1542534562211981,
+            3.1928025477707007,
+            5.596333333333334
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 64 KB JSON, one long string",
+          "cpu_ms_per_request": 12.917641025641027,
+          "relative_to_first_engine": 0.023929084304457546,
+          "cpu_ms_per_request_by_round": [
+            12.917641025641027,
+            18.265214285714286,
+            48.25936363636363,
+            54.9461,
+            71.91771428571428
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "POST 18 KB JSON, 900 short fields",
+          "cpu_ms_per_request": 25.97065,
+          "relative_to_first_engine": 0.03575294056101939,
+          "cpu_ms_per_request_by_round": [
+            25.97065,
+            34.95153333333334,
+            36.71933333333333,
+            30.259823529411765,
+            102.825
+          ],
+          "blocked": false,
+          "attack": false
+        },
+        {
+          "case": "attack: SQL injection in query string",
+          "cpu_ms_per_request": 0.387719597211464,
+          "relative_to_first_engine": 0.21525529323975173,
+          "cpu_ms_per_request_by_round": [
+            0.4098689598689599,
+            0.9699748062015504,
+            1.2174428223844282,
+            0.387719597211464,
+            1.3635040871934605
+          ],
+          "blocked": true,
+          "attack": true
+        },
+        {
+          "case": "attack: \u003cscript\u003e in JSON body",
+          "cpu_ms_per_request": 0.8907495559502665,
+          "relative_to_first_engine": 0.147316116988307,
+          "cpu_ms_per_request_by_round": [
+            0.9657007722007722,
+            2.675058510638298,
+            2.2604954954954954,
+            0.8907495559502665,
+            3.5650851063829787
           ],
           "blocked": true,
           "attack": true
@@ -217,7 +323,7 @@
     }
   ],
   "go": "go1.26.12-X:nodwarf5",
-  "load_average_at_start": "20.91",
+  "load_average_at_start": "20.40",
   "platform": "linux/amd64",
   "rounds": 5
 }

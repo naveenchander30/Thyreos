@@ -1,16 +1,17 @@
 # bench: what the engine is measured against
 
-The goal of this repository is a WAF engine for Traefik that runs the OWASP Core Rule Set and
-competes with [Coraza](https://github.com/corazawaf/coraza). "Competes" needs numbers, so this
-directory measures Coraza first, with the tools the new engine will be measured with later.
-
-It answers three questions about an engine:
+Coraza is the engine to beat, so everything here runs on both engines with the same rules, the
+same requests and the same code around them.
 
 | Question | Measurement | Command |
 |---|---|---|
 | Does it implement the Core Rule Set correctly? | The rule set's own 5,193 regression tests | `./run.sh regress-inline`, `./run.sh regress-traefik` |
+| Do *all* rules agree with Coraza, not only the tested one? | Mutated attack requests, all rules compared at paranoia level 4 | `./run.sh diff` |
 | What does it do with everyday requests? | 14 attacks and 11 ordinary requests, through Traefik | `./run.sh probes` |
 | What does it cost? | CPU time per request, memory | `./run.sh cpu` |
+
+`ENGINE` chooses what the regression tests and probes run on: `coraza` (the default), `yxorp`, or
+`yxorp-plugin`, which is yxorp's own service behind its own Traefik plugin.
 
 Versions measured: Coraza v3.9.0, Core Rule Set v4.30.0, Traefik v3.8.3.
 
@@ -22,8 +23,13 @@ binary from its [releases page](https://github.com/traefik/traefik/releases); pu
 
 ```sh
 cd bench
-TRAEFIK_BIN=/path/to/traefik ./run.sh all     # under ten minutes
+TRAEFIK_BIN=/path/to/traefik ./run.sh all                        # Coraza, about ten minutes
+TRAEFIK_BIN=/path/to/traefik ENGINE=yxorp ./run.sh regress-inline
+TRAEFIK_BIN=/path/to/traefik ENGINE=yxorp-plugin ./run.sh regress-traefik
 ```
+
+Coraza writes uploaded files to `TMPDIR`. If that is full it rejects them, and the comparison
+shows differences that are none.
 
 Everything listens on 127.0.0.1 (ports 18090, 18091, 18092, 19001, 19500). Result files go
 to `results/`, logs and binaries to `.run/`.
@@ -45,26 +51,33 @@ client ──> Traefik :18090 ──ForwardAuth──> decide :19500   (the WAF 
 | Path | What it is |
 |---|---|
 | `engine/engine.go` | The interface every engine is measured through: `Inspect(*Request) Verdict` |
-| `engine/corazaengine/` | Coraza and the Core Rule Set behind that interface |
+| `engine/corazaengine/`, `engine/yxorpengine/` | The two engines with the Core Rule Set behind that interface |
 | `cmd/decide` | The decision service Traefik's ForwardAuth middleware calls for each request |
 | `cmd/upstream` | The backend: [albedo](https://github.com/coreruleset/albedo), which the regression tests are written against |
 | `cmd/regress` | Runs the regression tests with [go-ftw](https://github.com/coreruleset/go-ftw) and counts by rule family |
 | `cmd/cpubench` | CPU time per request, with no network |
+| `cmd/diff` | Sends mutated requests to both engines and lists rules that disagree |
 | `probes.sh` | The 25 hand-written requests |
-| `traefik/` | Traefik configuration: one guarded entry point, one unguarded |
+| `traefik/`, `traefik-plugin/` | Traefik configuration with ForwardAuth and with the plugin |
 | `ftw/`, `third_party/coraza/` | Which regression tests an engine is expected to answer differently, and why |
 
-## Baseline, 22 December 2026
+## Results, 22 and 28 December 2026
 
 ### Regression tests
 
 | Setup | Passed | Failed |
 |---|---|---|
 | Coraza as Go middleware, no Traefik (how Coraza tests itself) | 5,193 | 0 |
+| yxorp as Go middleware, no Traefik | 5,193 | 0 |
 | Coraza behind Traefik ForwardAuth | 5,095 | 98 |
+| yxorp behind Traefik with its own plugin | 5,182 | 11 |
 
-The first row shows that the harness reproduces Coraza's own result. The 98 failures in the
-second row are not Coraza's: they are requests and responses the WAF never sees in this
+The first row shows that the harness reproduces Coraza's own result. "Passed" allows for the
+differences listed in `ftw/` and `third_party/coraza/ftw-overrides.yml`, nearly all of them things
+Apache does and a Go server does not. yxorp's list is Coraza's with one entry made stricter: rule
+920610 has to match a raw `#` in the URI.
+
+The 98 failures of ForwardAuth are not Coraza's (yxorp behind ForwardAuth fails the same 98): they are requests and responses the WAF never sees in this
 position.
 
 | Tests | Cause |
@@ -80,7 +93,10 @@ position.
 | 1 | The client's `X-Forwarded-For` is replaced by the real address (933100). |
 | 1 | The decision service cannot tell a missing `Host` header from an empty one (920280). |
 
-`results/regress-coraza-traefik.json` lists every failed test with the rule it expected and
+The plugin shows yxorp the response, `Transfer-Encoding`, a missing `Content-Length` and a missing
+`Host` as they were, which leaves 11 failures: requests Traefik itself changes or answers.
+
+`results/regress-*.json` lists every failed test with the rule it expected and
 the rules that fired.
 
 One Traefik default matters more than all of these: it rewrites every `;` in a query string
@@ -92,49 +108,57 @@ sets `encodeQuerySemicolons: true`, and a real deployment should too.
 
 Blocking mode, paranoia level 1, the default anomaly threshold: what a new installation runs.
 
-| | Blocked |
-|---|---|
-| Attacks | 12 of 14 |
-| Ordinary requests | 1 of 11 |
+| | Coraza, ForwardAuth | yxorp, plugin |
+|---|---|---|
+| Attacks blocked | 12 of 14 | 12 of 14 |
+| Ordinary requests blocked | 1 of 11 | 0 of 11 |
 
 The two attacks that pass: SQL injection in a custom header (no rule at this level reads
 arbitrary headers for SQL), and `/static/../../etc/passwd`, which Traefik normalises to
-`/etc/passwd` before the WAF sees it. The ordinary request that is blocked is a GraphQL query,
-`{ user(id:1) { name __typename } }`, by SQL injection rule 942190. The full output is in
-`results/probes-coraza-traefik.txt`.
+`/etc/passwd` before the WAF sees it. The ordinary request that Coraza blocks is a GraphQL query,
+`{ user(id:1) { name __typename } }`, by SQL injection rule 942190. yxorp's rules alone
+block it too; the service passes it because it reads GraphQL. The full output is in
+`results/probes-*.txt`.
+
+### Rule by rule against Coraza
+
+`cmd/diff` takes the requests of the regression tests, moves their payloads into other places
+(query, form, JSON, multipart, XML, headers, cookies), damages and re-encodes them, and compares every
+rule that fires. In the stored run (`results/diff.txt`) no request was judged differently by yxorp.
+In a handful Coraza gives another answer when asked again, because it keeps arguments in Go maps;
+those are counted separately.
+
+This covers request rules with these payloads, not every possible input. `internal/fields` differs
+from Coraza on purpose for some malformed JSON, XML and multipart bodies, where Coraza drops text that
+yxorp keeps.
 
 ### CPU time per request
 
 `coraza` is Coraza as it comes. `coraza-re2` is the fastest configuration it offers: the
-[RE2 add-on](https://github.com/corazawaf/coraza-wasilibs) and the literal prefilter.
+[RE2 add-on](https://github.com/corazawaf/coraza-wasilibs) and the literal prefilter. All three run
+the request phases and the logging phase of the same rules.
 
-| Request | `coraza`, ms | `coraza-re2`, ms | `coraza-re2` relative to `coraza` |
+| Request | `coraza`, ms | `coraza-re2`, ms | `yxorp`, ms | relative to `coraza`: `coraza-re2` | `yxorp` |
+|---|---|---|---|---|---|
+| GET, three headers, no body | 1.34 | 1.24 | 0.16 | 0.83 | 0.12 |
+| GET, browser headers and a query string | 3.62 | 2.14 | 0.48 | 0.58 | 0.15 |
+| POST, 2 KB JSON, one long string | 30.4 | 3.85 | 1.02 | 0.12 | 0.03 |
+| POST, 64 KB JSON, one long string | 1,487 | 62.9 | 12.9 | 0.06 | 0.02 |
+| POST, 18 KB JSON, 900 short fields | 618 | 146 | 26.0 | 0.25 | 0.04 |
+| Attack: SQL injection in the query string | 1.90 | 1.40 | 0.39 | 0.77 | 0.22 |
+| Attack: `<script>` in a JSON body | 6.13 | 3.07 | 0.89 | 0.51 | 0.15 |
+
+| | `coraza` | `coraza-re2` | `yxorp` |
 |---|---|---|---|
-| GET, three headers, no body | 2.2 | 1.9 | 1.00 |
-| GET, browser headers and a query string | 6.1 | 4.6 | 0.67 |
-| POST, 2 KB JSON, one long string | 56 | 8.9 | 0.16 |
-| POST, 64 KB JSON, one long string | 1,375 | 132 | 0.08 |
-| POST, 18 KB JSON, 900 short fields | 1,008 | 338 | 0.39 |
-| Attack: SQL injection in the query string | 3.7 | 2.5 | 0.77 |
-| Attack: `<script>` in a JSON body | 7.5 | 4.4 | 0.53 |
+| Rule set load, ms CPU | 1,662 | 1,680 | 1,793 |
+| Resident memory after load, MB | 66 | 120 | 87 |
+| Peak resident memory, MB | 91 | 197 | 96 |
 
-| | `coraza` | `coraza-re2` |
-|---|---|---|
-| Rule set load, ms CPU | 1,070 | 2,121 |
-| Resident memory after load, MB | 77 | 143 |
-| Peak resident memory, MB | 105 | 214 |
-
-**Read the relative column, not the milliseconds.** These figures come from a laptop in
-power-saving mode (turbo off, clock speed changing with load) that was busy with other work,
-and the same request cost up to twice as much from one run to the next. The milliseconds are
-the best of five rounds and still only indicative.
-
-The relative column is steadier. The engines take turns, a few seconds each, for every
-request type, so each round gives a ratio of two measurements made under the same conditions,
-and the column is the median of five such ratios. For the three POST requests the rounds
-agreed closely (0.15 to 0.18, 0.08 to 0.12, 0.30 to 0.40). For the cheapest request they
-ranged from 0.67 to 1.34, so on a machine like this one a difference of less than a third on
-small requests is noise.
+**Read the relative columns, not the milliseconds.** The figures come from a laptop that was busy with
+other work, and single rounds of the same request differed by up to six times. The milliseconds are
+the best of five rounds. The relative columns are steadier: the engines take turns for every request
+type, so each round gives a ratio of measurements made under the same conditions, and the column is
+the median of five. Three earlier runs gave the same picture.
 
 On a processor with fast and slow cores, pin the benchmark to one kind, for example
 `BENCH_CPUS=0-3 ./run.sh cpu` (these figures were taken that way).
@@ -150,5 +174,5 @@ On a processor with fast and slow cores, pin the benchmark to one kind, for exam
 ## Files from other projects
 
 `third_party/coraza/` holds two files copied unchanged from Coraza (Apache License 2.0) and
-that licence. `ftw/traefik-overrides.yml` is derived from one of them. Details are in
+that licence. The files in `ftw/` are derived from one of them. Details are in
 `third_party/coraza/README.md`.

@@ -1,0 +1,280 @@
+{
+  "label": "yxorp behind Traefik with its plugin",
+  "target": "127.0.0.1:18090",
+  "tests": 5193,
+  "passed": 5182,
+  "failed": 11,
+  "ignored": 0,
+  "skipped": 0,
+  "seconds": 106.912487761,
+  "families": [
+    {
+      "family": "901",
+      "name": "initialization",
+      "passed": 18,
+      "failed": 0
+    },
+    {
+      "family": "911",
+      "name": "method enforcement",
+      "passed": 8,
+      "failed": 0
+    },
+    {
+      "family": "913",
+      "name": "scanner detection",
+      "passed": 9,
+      "failed": 0
+    },
+    {
+      "family": "920",
+      "name": "protocol enforcement",
+      "passed": 419,
+      "failed": 9
+    },
+    {
+      "family": "921",
+      "name": "protocol attack",
+      "passed": 117,
+      "failed": 0
+    },
+    {
+      "family": "922",
+      "name": "multipart attack",
+      "passed": 47,
+      "failed": 0
+    },
+    {
+      "family": "930",
+      "name": "local file inclusion",
+      "passed": 83,
+      "failed": 0
+    },
+    {
+      "family": "931",
+      "name": "remote file inclusion",
+      "passed": 41,
+      "failed": 1
+    },
+    {
+      "family": "932",
+      "name": "remote code execution",
+      "passed": 1089,
+      "failed": 0
+    },
+    {
+      "family": "933",
+      "name": "PHP injection",
+      "passed": 441,
+      "failed": 1
+    },
+    {
+      "family": "934",
+      "name": "generic attack",
+      "passed": 282,
+      "failed": 0
+    },
+    {
+      "family": "941",
+      "name": "cross-site scripting",
+      "passed": 263,
+      "failed": 0
+    },
+    {
+      "family": "942",
+      "name": "SQL injection",
+      "passed": 1032,
+      "failed": 0
+    },
+    {
+      "family": "943",
+      "name": "session fixation",
+      "passed": 47,
+      "failed": 0
+    },
+    {
+      "family": "944",
+      "name": "Java attack",
+      "passed": 1176,
+      "failed": 0
+    },
+    {
+      "family": "949",
+      "name": "blocking evaluation",
+      "passed": 5,
+      "failed": 0
+    },
+    {
+      "family": "950",
+      "name": "data leakage",
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "family": "951",
+      "name": "data leakage: SQL",
+      "passed": 22,
+      "failed": 0
+    },
+    {
+      "family": "952",
+      "name": "data leakage: Java",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "family": "953",
+      "name": "data leakage: PHP",
+      "passed": 19,
+      "failed": 0
+    },
+    {
+      "family": "954",
+      "name": "data leakage: IIS",
+      "passed": 7,
+      "failed": 0
+    },
+    {
+      "family": "955",
+      "name": "web shells",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "family": "956",
+      "name": "data leakage: Ruby",
+      "passed": 17,
+      "failed": 0
+    },
+    {
+      "family": "959",
+      "name": "blocking evaluation (response)",
+      "passed": 3,
+      "failed": 0
+    },
+    {
+      "family": "980",
+      "name": "correlation",
+      "passed": 3,
+      "failed": 0
+    }
+  ],
+  "failed_tests": [
+    "920100-16",
+    "920100-4",
+    "920100-5",
+    "920210-2",
+    "920210-3",
+    "920210-4",
+    "920210-6",
+    "920210-7",
+    "920290-4",
+    "931131-2",
+    "933100-91"
+  ],
+  "failures": [
+    {
+      "test": "920100-16",
+      "expect_ids": [
+        920100
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920100-4",
+      "no_expect_ids": [
+        920100
+      ],
+      "expect_status": 200,
+      "triggered": []
+    },
+    {
+      "test": "920100-5",
+      "expect_status": 400,
+      "triggered": []
+    },
+    {
+      "test": "920210-2",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-3",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-4",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-6",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-7",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920290-4",
+      "expect_ids": [
+        920290
+      ],
+      "triggered": [
+        920280,
+        920320,
+        949110,
+        980170
+      ]
+    },
+    {
+      "test": "931131-2",
+      "expect_ids": [
+        931131
+      ],
+      "triggered": []
+    },
+    {
+      "test": "933100-91",
+      "expect_ids": [
+        933100
+      ],
+      "triggered": []
+    }
+  ],
+  "slowest_tests": [
+    {
+      "test": "930110-3",
+      "seconds": 0.164864142
+    },
+    {
+      "test": "944240-46",
+      "seconds": 0.139040881
+    },
+    {
+      "test": "932125-4",
+      "seconds": 0.132713313
+    },
+    {
+      "test": "944240-33",
+      "seconds": 0.119034934
+    },
+    {
+      "test": "920200-9",
+      "seconds": 0.117571035
+    }
+  ]
+}
