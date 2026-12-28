@@ -4,7 +4,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 const (

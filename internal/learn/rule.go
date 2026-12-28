@@ -48,7 +48,7 @@ func (r *ruleSpec) text() (string, error) {
     t:none,\
     log,\
     msg:'%s',\
-    tag:'yxorp/learned',\
+    tag:'thyreos/learned',\
     severity:'CRITICAL',\
     chain"
 `, r.method, r.id, msg)

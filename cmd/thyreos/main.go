@@ -1,8 +1,8 @@
-// Command yxorp runs the WAF as a service next to Traefik.
+// Command thyreos runs the WAF as a service next to Traefik.
 //
-//	yxorp serve   [-config yxorp.yml] [flags]     answer the Traefik plugin and ForwardAuth
-//	yxorp check   [-config yxorp.yml]             validate the configuration and the rules
-//	yxorp explain [-config yxorp.yml] [file]      explain the decision on one raw HTTP request
+//	thyreos serve   [-config thyreos.yml] [flags]     answer the Traefik plugin and ForwardAuth
+//	thyreos check   [-config thyreos.yml]             validate the configuration and the rules
+//	thyreos explain [-config thyreos.yml] [file]      explain the decision on one raw HTTP request
 package main
 
 import (
@@ -13,13 +13,13 @@ import (
 	"os"
 )
 
-const usage = `usage: yxorp <command> [flags]
+const usage = `usage: thyreos <command> [flags]
 
   serve     answer the Traefik plugin and ForwardAuth
   check     validate the configuration and the rules
   explain   read a raw HTTP request (file or standard input) and explain the decision
 
-"yxorp <command> -h" lists the flags.
+"thyreos <command> -h" lists the flags.
 `
 
 // errUsage is a wrong command line: exit code 2 instead of 1.
@@ -45,7 +45,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 	default:
-		fmt.Fprintf(stderr, "yxorp: unknown command %q\n%s", args[0], usage)
+		fmt.Fprintf(stderr, "thyreos: unknown command %q\n%s", args[0], usage)
 		return 2
 	}
 	switch {
@@ -54,7 +54,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	case errors.Is(err, errUsage):
 		return 2
 	}
-	fmt.Fprintln(stderr, "yxorp:", err)
+	fmt.Fprintln(stderr, "thyreos:", err)
 	return 1
 }
 

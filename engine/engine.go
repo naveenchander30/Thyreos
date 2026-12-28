@@ -9,8 +9,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
-	"github.com/naveenchander30/yxorp/seclang"
+	"github.com/naveenchander30/thyreos/internal/fields"
+	"github.com/naveenchander30/thyreos/seclang"
 )
 
 // Config says what to enforce and how.

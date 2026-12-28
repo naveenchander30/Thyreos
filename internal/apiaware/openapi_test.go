@@ -7,8 +7,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
-	"github.com/naveenchander30/yxorp/internal/httpmsg"
+	"github.com/naveenchander30/thyreos/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/httpmsg"
 )
 
 func load(t testing.TB, doc string) *Spec {

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // judge compiles the whole rule set, which takes a minute under the race detector. It uses one

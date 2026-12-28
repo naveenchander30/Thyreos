@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/naveenchander30/yxorp/internal/learn"
+	"github.com/naveenchander30/thyreos/internal/learn"
 )
 
 // learning keeps the endpoint profiles and their file. It only watches and suggests: a rule

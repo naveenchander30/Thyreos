@@ -13,8 +13,8 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/naveenchander30/yxorp/engine"
-	"github.com/naveenchander30/yxorp/internal/server"
+	"github.com/naveenchander30/thyreos/engine"
+	"github.com/naveenchander30/thyreos/internal/server"
 )
 
 // Config is the configuration file. Relative paths in it are relative to the file.

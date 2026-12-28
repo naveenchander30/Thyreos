@@ -3,7 +3,7 @@ package engine
 import (
 	"unsafe"
 
-	"github.com/naveenchander30/yxorp/internal/transform"
+	"github.com/naveenchander30/thyreos/internal/transform"
 )
 
 // table holds every distinct string a transaction's rules look at, with what is already known

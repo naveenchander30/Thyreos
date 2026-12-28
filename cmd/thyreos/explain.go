@@ -14,7 +14,7 @@ import (
 	"strings"
 	"text/tabwriter"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // maxRawHead is the room for the request line and headers on top of max_body.
@@ -25,7 +25,7 @@ func explain(args []string, stdin io.Reader, stdout, stderr io.Writer) error {
 }
 
 func runExplain(args []string, stdin io.Reader, stdout, stderr io.Writer, build func(Config) (engine.Inspector, error)) error {
-	fs := flag.NewFlagSet("yxorp explain", flag.ContinueOnError)
+	fs := flag.NewFlagSet("thyreos explain", flag.ContinueOnError)
 	fs.SetOutput(stderr)
 	load := configFlags(fs)
 	asJSON := fs.Bool("json", false, "print the decision as JSON")

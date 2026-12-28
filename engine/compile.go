@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/operator"
-	"github.com/naveenchander30/yxorp/internal/transform"
-	"github.com/naveenchander30/yxorp/seclang"
+	"github.com/naveenchander30/thyreos/internal/operator"
+	"github.com/naveenchander30/thyreos/internal/transform"
+	"github.com/naveenchander30/thyreos/seclang"
 )
 
 // compiled is a rule set in the form the evaluator runs. It never changes after New.

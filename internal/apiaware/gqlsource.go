@@ -3,7 +3,7 @@ package apiaware
 import (
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 // source is one place in a request from which a server may read a GraphQL request.

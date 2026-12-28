@@ -1,7 +1,7 @@
 // Package engine is the seam between the benchmark harness and a WAF engine.
 //
 // Everything in bench/ (the decision service, the CPU benchmark, the probes and the
-// regression run) talks to an Engine. Coraza is the baseline implementation; the yxorp
+// regression run) talks to an Engine. Coraza is the baseline implementation; the thyreos
 // engine becomes the second one, so both are always measured by the same code.
 package engine
 

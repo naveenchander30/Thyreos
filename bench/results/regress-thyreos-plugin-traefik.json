@@ -1,12 +1,12 @@
 {
-  "label": "yxorp as Go middleware",
-  "target": "127.0.0.1:18092",
+  "label": "thyreos behind Traefik with its plugin",
+  "target": "127.0.0.1:18090",
   "tests": 5193,
-  "passed": 5193,
-  "failed": 0,
+  "passed": 5182,
+  "failed": 11,
   "ignored": 0,
   "skipped": 0,
-  "seconds": 51.135690927,
+  "seconds": 106.912487761,
   "families": [
     {
       "family": "901",
@@ -29,8 +29,8 @@
     {
       "family": "920",
       "name": "protocol enforcement",
-      "passed": 428,
-      "failed": 0
+      "passed": 419,
+      "failed": 9
     },
     {
       "family": "921",
@@ -53,8 +53,8 @@
     {
       "family": "931",
       "name": "remote file inclusion",
-      "passed": 42,
-      "failed": 0
+      "passed": 41,
+      "failed": 1
     },
     {
       "family": "932",
@@ -65,8 +65,8 @@
     {
       "family": "933",
       "name": "PHP injection",
-      "passed": 442,
-      "failed": 0
+      "passed": 441,
+      "failed": 1
     },
     {
       "family": "934",
@@ -159,28 +159,122 @@
       "failed": 0
     }
   ],
-  "failed_tests": [],
-  "failures": null,
-  "slowest_tests": [
+  "failed_tests": [
+    "920100-16",
+    "920100-4",
+    "920100-5",
+    "920210-2",
+    "920210-3",
+    "920210-4",
+    "920210-6",
+    "920210-7",
+    "920290-4",
+    "931131-2",
+    "933100-91"
+  ],
+  "failures": [
     {
-      "test": "942521-16",
-      "seconds": 0.094042434
+      "test": "920100-16",
+      "expect_ids": [
+        920100
+      ],
+      "triggered": []
     },
     {
-      "test": "942550-21",
-      "seconds": 0.087321033
+      "test": "920100-4",
+      "no_expect_ids": [
+        920100
+      ],
+      "expect_status": 200,
+      "triggered": []
+    },
+    {
+      "test": "920100-5",
+      "expect_status": 400,
+      "triggered": []
+    },
+    {
+      "test": "920210-2",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-3",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-4",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-6",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920210-7",
+      "expect_ids": [
+        920210
+      ],
+      "triggered": []
+    },
+    {
+      "test": "920290-4",
+      "expect_ids": [
+        920290
+      ],
+      "triggered": [
+        920280,
+        920320,
+        949110,
+        980170
+      ]
+    },
+    {
+      "test": "931131-2",
+      "expect_ids": [
+        931131
+      ],
+      "triggered": []
+    },
+    {
+      "test": "933100-91",
+      "expect_ids": [
+        933100
+      ],
+      "triggered": []
+    }
+  ],
+  "slowest_tests": [
+    {
+      "test": "930110-3",
+      "seconds": 0.164864142
+    },
+    {
+      "test": "944240-46",
+      "seconds": 0.139040881
     },
     {
       "test": "932125-4",
-      "seconds": 0.084240143
+      "seconds": 0.132713313
     },
     {
-      "test": "934120-43",
-      "seconds": 0.062131857
+      "test": "944240-33",
+      "seconds": 0.119034934
     },
     {
-      "test": "944300-55",
-      "seconds": 0.059180269
+      "test": "920200-9",
+      "seconds": 0.117571035
     }
   ]
 }

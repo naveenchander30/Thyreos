@@ -1,4 +1,4 @@
-// diff looks for requests that yxorp and Coraza judge differently.
+// diff looks for requests that thyreos and Coraza judge differently.
 //
 // It takes the requests of the Core Rule Set's regression tests, moves their payloads to other
 // places (query, form, JSON, multipart, XML, headers, cookies), damages and re-encodes them,
@@ -25,9 +25,9 @@ import (
 	"github.com/coreruleset/ftw-tests-schema/v2/types"
 	"github.com/coreruleset/go-ftw/v2/test"
 
-	"github.com/naveenchander30/yxorp/bench/engine"
-	"github.com/naveenchander30/yxorp/bench/engine/corazaengine"
-	"github.com/naveenchander30/yxorp/bench/engine/yxorpengine"
+	"github.com/naveenchander30/thyreos/bench/engine"
+	"github.com/naveenchander30/thyreos/bench/engine/corazaengine"
+	"github.com/naveenchander30/thyreos/bench/engine/thyreosengine"
 )
 
 type difference struct {
@@ -49,7 +49,7 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
-	yxorp, err := yxorpengine.New(yxorpengine.Options{Profile: corazaengine.CRSTest})
+	thyreos, err := thyreosengine.New(thyreosengine.Options{Profile: corazaengine.CRSTest})
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -58,10 +58,10 @@ func main() {
 	diffs := map[string]*difference{}
 	compared, differing, rules, unstable := 0, 0, 0, 0
 	compare := func(r *engine.Request) {
-		a, b := fired(coraza.Inspect(r)), fired(yxorp.Inspect(r))
+		a, b := fired(coraza.Inspect(r)), fired(thyreos.Inspect(r))
 		stable := true
 		if !maps.Equal(a, b) {
-			// Coraza keeps arguments in Go maps, whose order changes: do not blame yxorp for
+			// Coraza keeps arguments in Go maps, whose order changes: do not blame thyreos for
 			// what Coraza answers differently to the same request.
 			for range 6 {
 				stable = stable && maps.Equal(a, fired(coraza.Inspect(r)))
@@ -95,7 +95,7 @@ func main() {
 		}
 		for id := range b {
 			if !a[id] {
-				note(fmt.Sprintf("%d only in yxorp", id))
+				note(fmt.Sprintf("%d only in thyreos", id))
 			}
 		}
 		if differ {

@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/internal/httpmsg"
+	"github.com/naveenchander30/thyreos/internal/httpmsg"
 )
 
 func BenchmarkParse(b *testing.B) {

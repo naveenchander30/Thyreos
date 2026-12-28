@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // ContentType is the media type of a framed message.
-const ContentType = "application/x-yxorp-1"
+const ContentType = "application/x-thyreos-1"
 
 const maxHead = 1 << 20
 

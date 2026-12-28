@@ -10,8 +10,8 @@ same requests and the same code around them.
 | What does it do with everyday requests? | 14 attacks and 11 ordinary requests, through Traefik | `./run.sh probes` |
 | What does it cost? | CPU time per request, memory | `./run.sh cpu` |
 
-`ENGINE` chooses what the regression tests and probes run on: `coraza` (the default), `yxorp`, or
-`yxorp-plugin`, which is yxorp's own service behind its own Traefik plugin.
+`ENGINE` chooses what the regression tests and probes run on: `coraza` (the default), `thyreos`, or
+`thyreos-plugin`, which is Thyreos's own service behind its own Traefik plugin.
 
 Versions measured: Coraza v3.9.0, Core Rule Set v4.30.0, Traefik v3.8.3.
 
@@ -24,8 +24,8 @@ binary from its [releases page](https://github.com/traefik/traefik/releases); pu
 ```sh
 cd bench
 TRAEFIK_BIN=/path/to/traefik ./run.sh all                        # Coraza, about ten minutes
-TRAEFIK_BIN=/path/to/traefik ENGINE=yxorp ./run.sh regress-inline
-TRAEFIK_BIN=/path/to/traefik ENGINE=yxorp-plugin ./run.sh regress-traefik
+TRAEFIK_BIN=/path/to/traefik ENGINE=thyreos ./run.sh regress-inline
+TRAEFIK_BIN=/path/to/traefik ENGINE=thyreos-plugin ./run.sh regress-traefik
 ```
 
 Coraza writes uploaded files to `TMPDIR`. If that is full it rejects them, and the comparison
@@ -51,7 +51,7 @@ client ──> Traefik :18090 ──ForwardAuth──> decide :19500   (the WAF 
 | Path | What it is |
 |---|---|
 | `engine/engine.go` | The interface every engine is measured through: `Inspect(*Request) Verdict` |
-| `engine/corazaengine/`, `engine/yxorpengine/` | The two engines with the Core Rule Set behind that interface |
+| `engine/corazaengine/`, `engine/thyreosengine/` | The two engines with the Core Rule Set behind that interface |
 | `cmd/decide` | The decision service Traefik's ForwardAuth middleware calls for each request |
 | `cmd/upstream` | The backend: [albedo](https://github.com/coreruleset/albedo), which the regression tests are written against |
 | `cmd/regress` | Runs the regression tests with [go-ftw](https://github.com/coreruleset/go-ftw) and counts by rule family |
@@ -68,16 +68,16 @@ client ──> Traefik :18090 ──ForwardAuth──> decide :19500   (the WAF 
 | Setup | Passed | Failed |
 |---|---|---|
 | Coraza as Go middleware, no Traefik (how Coraza tests itself) | 5,193 | 0 |
-| yxorp as Go middleware, no Traefik | 5,193 | 0 |
+| Thyreos as Go middleware, no Traefik | 5,193 | 0 |
 | Coraza behind Traefik ForwardAuth | 5,095 | 98 |
-| yxorp behind Traefik with its own plugin | 5,182 | 11 |
+| Thyreos behind Traefik with its own plugin | 5,182 | 11 |
 
 The first row shows that the harness reproduces Coraza's own result. "Passed" allows for the
 differences listed in `ftw/` and `third_party/coraza/ftw-overrides.yml`, nearly all of them things
-Apache does and a Go server does not. yxorp's list is Coraza's with one entry made stricter: rule
+Apache does and a Go server does not. Thyreos's list is Coraza's with one entry made stricter: rule
 920610 has to match a raw `#` in the URI.
 
-The 98 failures of ForwardAuth are not Coraza's (yxorp behind ForwardAuth fails the same 98): they are requests and responses the WAF never sees in this
+The 98 failures of ForwardAuth are not Coraza's (Thyreos behind ForwardAuth fails the same 98): they are requests and responses the WAF never sees in this
 position.
 
 | Tests | Cause |
@@ -93,7 +93,7 @@ position.
 | 1 | The client's `X-Forwarded-For` is replaced by the real address (933100). |
 | 1 | The decision service cannot tell a missing `Host` header from an empty one (920280). |
 
-The plugin shows yxorp the response, `Transfer-Encoding`, a missing `Content-Length` and a missing
+The plugin shows Thyreos the response, `Transfer-Encoding`, a missing `Content-Length` and a missing
 `Host` as they were, which leaves 11 failures: requests Traefik itself changes or answers.
 
 `results/regress-*.json` lists every failed test with the rule it expected and
@@ -108,7 +108,7 @@ sets `encodeQuerySemicolons: true`, and a real deployment should too.
 
 Blocking mode, paranoia level 1, the default anomaly threshold: what a new installation runs.
 
-| | Coraza, ForwardAuth | yxorp, plugin |
+| | Coraza, ForwardAuth | Thyreos, plugin |
 |---|---|---|
 | Attacks blocked | 12 of 14 | 12 of 14 |
 | Ordinary requests blocked | 1 of 11 | 0 of 11 |
@@ -116,7 +116,7 @@ Blocking mode, paranoia level 1, the default anomaly threshold: what a new insta
 The two attacks that pass: SQL injection in a custom header (no rule at this level reads
 arbitrary headers for SQL), and `/static/../../etc/passwd`, which Traefik normalises to
 `/etc/passwd` before the WAF sees it. The ordinary request that Coraza blocks is a GraphQL query,
-`{ user(id:1) { name __typename } }`, by SQL injection rule 942190. yxorp's rules alone
+`{ user(id:1) { name __typename } }`, by SQL injection rule 942190. Thyreos's rules alone
 block it too; the service passes it because it reads GraphQL. The full output is in
 `results/probes-*.txt`.
 
@@ -124,13 +124,13 @@ block it too; the service passes it because it reads GraphQL. The full output is
 
 `cmd/diff` takes the requests of the regression tests, moves their payloads into other places
 (query, form, JSON, multipart, XML, headers, cookies), damages and re-encodes them, and compares every
-rule that fires. In the stored run (`results/diff.txt`) no request was judged differently by yxorp.
+rule that fires. In the stored run (`results/diff.txt`) no request was judged differently by Thyreos.
 In a handful Coraza gives another answer when asked again, because it keeps arguments in Go maps;
 those are counted separately.
 
 This covers request rules with these payloads, not every possible input. `internal/fields` differs
 from Coraza on purpose for some malformed JSON, XML and multipart bodies, where Coraza drops text that
-yxorp keeps.
+Thyreos keeps.
 
 ### CPU time per request
 
@@ -138,7 +138,7 @@ yxorp keeps.
 [RE2 add-on](https://github.com/corazawaf/coraza-wasilibs) and the literal prefilter. All three run
 the request phases and the logging phase of the same rules.
 
-| Request | `coraza`, ms | `coraza-re2`, ms | `yxorp`, ms | relative to `coraza`: `coraza-re2` | `yxorp` |
+| Request | `coraza`, ms | `coraza-re2`, ms | `thyreos`, ms | relative to `coraza`: `coraza-re2` | `thyreos` |
 |---|---|---|---|---|---|
 | GET, three headers, no body | 1.34 | 1.24 | 0.16 | 0.83 | 0.12 |
 | GET, browser headers and a query string | 3.62 | 2.14 | 0.48 | 0.58 | 0.15 |
@@ -148,7 +148,7 @@ the request phases and the logging phase of the same rules.
 | Attack: SQL injection in the query string | 1.90 | 1.40 | 0.39 | 0.77 | 0.22 |
 | Attack: `<script>` in a JSON body | 6.13 | 3.07 | 0.89 | 0.51 | 0.15 |
 
-| | `coraza` | `coraza-re2` | `yxorp` |
+| | `coraza` | `coraza-re2` | `thyreos` |
 |---|---|---|---|
 | Rule set load, ms CPU | 1,662 | 1,680 | 1,793 |
 | Resident memory after load, MB | 66 | 120 | 87 |

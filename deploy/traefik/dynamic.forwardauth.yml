@@ -8,12 +8,12 @@ http:
   middlewares:
     waf:
       forwardAuth:
-        address: "http://yxorp:9500/forwardauth"
+        address: "http://thyreos:9500/forwardauth"
         forwardBody: true
-        maxBodySize: 1048576         # as max_body in yxorp.yml; Traefik answers 401 above it
+        maxBodySize: 1048576         # as max_body in thyreos.yml; Traefik answers 401 above it
         maxResponseBodySize: 65536
         preserveRequestMethod: true
-        trustForwardHeader: false    # must stay false: yxorp believes the X-Forwarded headers
+        trustForwardHeader: false    # must stay false: thyreos believes the X-Forwarded headers
   services:
     app:
       loadBalancer:

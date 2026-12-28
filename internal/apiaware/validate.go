@@ -6,8 +6,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
-	"github.com/naveenchander30/yxorp/internal/httpmsg"
+	"github.com/naveenchander30/thyreos/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/httpmsg"
 )
 
 // Validate compares a request with the description. It reads the request line, headers and

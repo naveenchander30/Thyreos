@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 var testKey = [16]byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16}
@@ -84,7 +84,7 @@ type parsedRule struct {
 }
 
 var (
-	headLine  = regexp.MustCompile(`\ASecRule REQUEST_METHOD "@streq ([A-Z]+)" "id:([0-9]+),phase:2,pass,t:none,log,msg:'([^'"\\%]*)',tag:'yxorp/learned',severity:'CRITICAL',chain"\z`)
+	headLine  = regexp.MustCompile(`\ASecRule REQUEST_METHOD "@streq ([A-Z]+)" "id:([0-9]+),phase:2,pass,t:none,log,msg:'([^'"\\%]*)',tag:'thyreos/learned',severity:'CRITICAL',chain"\z`)
 	pathLine  = regexp.MustCompile(`\ASecRule REQUEST_FILENAME "(!?)@rx (\\A[^" ]*\\z)" "t:none,chain"\z`)
 	valueLine = regexp.MustCompile(`\ASecRule (ARGS(?:_GET|_POST)?):([^" ]+) "(!?)@(rx|gt) ([^"]+)" "(t:none|t:none,t:length),setvar:'tx.inbound_anomaly_score_pl1=\+%\{tx.critical_anomaly_score\}'"\z`)
 	contLine  = regexp.MustCompile(`\\\n *`)

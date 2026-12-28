@@ -4,7 +4,7 @@ import (
 	"mime"
 	"net/http"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // verdict is the answer to /v1/request and /v1/response. RequestID is the id the decision is

@@ -5,7 +5,7 @@ import (
 	"math/big"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 func FuzzLoadOpenAPI(f *testing.F) {

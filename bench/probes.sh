@@ -4,7 +4,7 @@
 #
 # Usage: probes.sh <host:port of the guarded entry point> <decision log>
 #   <decision log> is the standard output of `decide -decisions blocked`: one JSON line
-#   for every request it refused, or the decision log of yxorp's service.
+#   for every request it refused, or the decision log of thyreos's service.
 #
 # `./run.sh probes` starts everything and calls this script. Needs curl and python3.
 
@@ -40,7 +40,7 @@ for line in sys.stdin:
         continue
     if "rule" in d:
         out.append(d["rule"])
-    elif "decision" in d:  # the log of the yxorp service
+    elif "decision" in d:  # the log of the thyreos service
         ms = [m for m in d["decision"].get("matches", []) if not 949000 <= m["rule_id"] < 960000]
         out.append(" + ".join("%d %s" % (m["rule_id"], m["message"]) for m in ms[:3]))
 print("; ".join(out))')

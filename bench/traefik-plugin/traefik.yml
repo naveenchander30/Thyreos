@@ -1,4 +1,4 @@
-# Traefik static configuration for ENGINE=yxorp-plugin. run.sh copies this directory and the
+# Traefik static configuration for ENGINE=thyreos-plugin. run.sh copies this directory and the
 # plugin to .run/traefik-plugin and starts Traefik there.
 global:
   checkNewVersion: false
@@ -22,5 +22,5 @@ log:
 experimental:
   abortOnPluginFailure: true
   localPlugins:
-    yxorp:
-      moduleName: github.com/naveenchander30/yxorp
+    thyreos:
+      moduleName: github.com/naveenchander30/thyreos

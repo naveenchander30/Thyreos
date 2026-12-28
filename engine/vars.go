@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
-	"github.com/naveenchander30/yxorp/seclang"
+	"github.com/naveenchander30/thyreos/internal/fields"
+	"github.com/naveenchander30/thyreos/seclang"
 )
 
 // kind is one list of values a rule can look at. Kinds up to lastStatic do not change while

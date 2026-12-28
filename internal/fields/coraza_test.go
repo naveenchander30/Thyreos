@@ -14,7 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/naveenchander30/yxorp/internal/httpmsg"
+	"github.com/naveenchander30/thyreos/internal/httpmsg"
 )
 
 // The vectors in testdata say what Coraza v3.9.0 makes of a request. testdata/oracle writes
@@ -325,7 +325,7 @@ func TestCorazaVectors(t *testing.T) {
 		})
 	}
 	// More vectors, made with testdata/oracle -mutate.
-	for _, path := range filepath.SplitList(os.Getenv("YXORP_VECTORS")) {
+	for _, path := range filepath.SplitList(os.Getenv("THYREOS_VECTORS")) {
 		t.Run(filepath.Base(filepath.Dir(path)), func(t *testing.T) {
 			t.Parallel()
 			compare(t, path)

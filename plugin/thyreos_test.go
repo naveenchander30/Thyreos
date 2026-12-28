@@ -1,4 +1,4 @@
-package yxorp
+package thyreos
 
 import (
 	"bytes"
@@ -24,7 +24,7 @@ type call struct {
 	body string
 }
 
-// service is a scripted yxorp service: "attack" in a request and "leak" in a response block.
+// service is a scripted thyreos service: "attack" in a request and "leak" in a response block.
 type service struct {
 	*httptest.Server
 	mu    sync.Mutex

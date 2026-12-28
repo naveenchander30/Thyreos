@@ -1,4 +1,4 @@
-package yxorp
+package thyreos
 
 import (
 	"bufio"

@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // LogMode selects the decisions that are logged.

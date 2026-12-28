@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/naveenchander30/yxorp/internal/fields"
+	"github.com/naveenchander30/thyreos/internal/fields"
 )
 
 // Kind is what a suggested rule checks.

@@ -14,8 +14,8 @@ import (
 	"github.com/corazawaf/coraza/v3"
 	"github.com/corazawaf/coraza/v3/types"
 
-	"github.com/naveenchander30/yxorp/bench/engine"
-	corazafiles "github.com/naveenchander30/yxorp/bench/third_party/coraza"
+	"github.com/naveenchander30/thyreos/bench/engine"
+	corazafiles "github.com/naveenchander30/thyreos/bench/third_party/coraza"
 )
 
 // Profile selects how the rule set is configured.

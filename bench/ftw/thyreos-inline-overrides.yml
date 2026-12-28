@@ -1,4 +1,4 @@
-# Regression tests that yxorp as Go middleware is expected to answer differently from what the
+# Regression tests that thyreos as Go middleware is expected to answer differently from what the
 # Core Rule Set test says, nearly always because net/http and not Apache is the web server.
 #
 # Derived from third_party/coraza/ftw-overrides.yml (corazawaf/coraza v3.9.0, Apache-2.0).
@@ -6,10 +6,10 @@
 # are Coraza's own and hold here too.
 version: "v0.0.0"
 meta:
-  engine: "yxorp"
+  engine: "thyreos"
   platform: "go"
   annotations:
-    - purpose: "Overrides for CRS test suite running against yxorp deployed as a Go middleware"
+    - purpose: "Overrides for CRS test suite running against thyreos deployed as a Go middleware"
 test_overrides:
   - rule_id: 920100
     test_ids: [4]
@@ -90,7 +90,7 @@ test_overrides:
   - rule_id: 920610
     test_ids: [2]
     reason: |
-      Apache rejects a raw fragment in the URI with 400 before CRS runs. yxorp reads the
+      Apache rejects a raw fragment in the URI with 400 before CRS runs. thyreos reads the
       request target as it was sent, so 920610 matches; the anomaly score stays under the
       threshold of the test setup and the backend answers.
     output:

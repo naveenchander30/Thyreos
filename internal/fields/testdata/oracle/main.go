@@ -2,10 +2,10 @@
 //
 // It needs Coraza and go-ftw, which this module does not depend on, so it is not built with
 // it. Copy this directory out of the repository, take go.mod and go.sum from bench/, remove the
-// yxorp module from that go.mod, then, with GOFLAGS=-mod=mod:
+// thyreos module from that go.mod, then, with GOFLAGS=-mod=mod:
 //
 //	go run . -out .../testdata                    # crs.json.gz, handwritten.json.gz
-//	go run . -mutate 200000 -seed 1 -out /some/dir # mutated.json.gz, for YXORP_VECTORS (paths, ':' between)
+//	go run . -mutate 200000 -seed 1 -out /some/dir # mutated.json.gz, for THYREOS_VECTORS (paths, ':' between)
 package main
 
 import (

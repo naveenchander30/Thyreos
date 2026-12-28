@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/naveenchander30/yxorp/internal/httpmsg"
+	"github.com/naveenchander30/thyreos/internal/httpmsg"
 )
 
 func post(contentType, body string) *httpmsg.Request {

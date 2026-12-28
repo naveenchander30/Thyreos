@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/naveenchander30/yxorp/engine"
+	"github.com/naveenchander30/thyreos/engine"
 )
 
 // hopHeaders are written by Traefik. They describe the call to this service, not the client's
